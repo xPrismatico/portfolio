@@ -89,9 +89,22 @@ export const highlightsData: Highlight[] = [
     image: "/experiences/hackadisc.jpg"
   },
   {
+    id: "hackanasa",
+    title: { es: "NASA Space Apps Hackathon", en: "NASA Space Apps Hackathon" },
+    role: { es: "Tech Lead & Ing. Software - AstroMetric", en: "Tech Lead & Software Engineer - AstroMetric" },
+    period: "2026",
+    description: {
+      es: "Lideré la arquitectura, diseño UI/UX, integración y desarrollo de FLARE, plataforma web con IA (ML + RAG) para seguridad contra incendios en microgravedad . 4° lugar y Mejor Innovación + Investigación.",
+      en: "Led the architecture, UI/UX design, integration and development of FLARE, an AI web platform (ML + RAG) for microgravity fire safety. 4th Place and Best Innovation + Research."
+    },
+    type: "hackathon",
+    iconType: "cpu",
+    image: "/experiences/nasa_hackathon.jpg"
+  },
+  {
     id: "selene-award",
     title: { es: "1° Lugar 'SELENE' GOTA UCN", en: "1st Place 'SELENE' GOTA UCN" },
-    role: { es: "Líder de Desarrollo & UI/UX", en: "Lead Developer & UI/UX" },
+    role: { es: "Líder, Desarrollador & UI/UX", en: "Lead, Developer & UI/UX" },
     period: "2023 - 2024",
     description: { 
       es: "Bicampeón en desarrollo de videojuegos. Liderazgo de equipo multidisciplinario fusionando programación avanzada, diseño artístico, creatividad y experiencia de usuario.", 
@@ -351,6 +364,52 @@ export const skillsData: SkillCategory[] = [
 
 // --- PROYECTOS ---
 export const projectsData: Project[] = [
+  
+  {
+    id: "dashboard-financiero",
+    title: {
+
+      es: "Dashboard web - Predicción de Ventas, Trazabilidad y Gestión",
+      en: "Sales forecast, Traceability & Management - Dashboard web"
+    },
+    description: {
+      es: "2 Dashboards web inteligentes (para ejecutivos y gerentes) con predicciones financieras, clasificación de clientes y ejecutivos por riesgo. Excelente UI/UX y visualizaciones efectivas. Procesa datos históricos y se conecta a un motor de Machine Learning propio. Hecho en HackaDISC 2026 en 3 días para INSECAP",
+      en: "2 Intelligent dashboards web (for executives and managers) with financial predictions, customers and managers classification by risk. Excellent UI/UX and effective visualizations. Processes historical data and connects to a Machine Learning engine. Built in 3 days for INSECAP's HackaDISC 2026 event."
+    },
+    image: `${PATHS.projects}/dashboard.png`,
+    tags: ["Next.js", "FastAPI", "ApacheECharts", "TypeScript", "Python", "PostgreSQL", "Tailwind", "HTML", "CSS"],
+    actions: [
+      {
+        label: { es: "Ver Demo", en: "Live Demo" },
+        url: "https://dashboard-comercial-insecap.vercel.app",
+        icon: Globe,
+      },
+    ],
+    featured: true,
+  },
+
+  {
+    id: "flare-nasa",
+    title: {
+      es: "FLARE – Web+IA de Seguridad Espacial contra Incendios",
+      en: "FLARE – Web+AI Space Fire Safety"
+    },
+    description: {
+      es: "Plataforma web inteligente e interactiva para decisiones de seguridad contra incendios en microgravedad y gravedad parcial. Unifica +20 investigaciones NASA PSI y +100 corridas en Supabase con predicción probabilística (GPR), visualizaciones efectivas y Copiloto Hybrid RAG con citas literales y 0 alucinaciones. 4° lugar y Mención Mejor Innovación + Investigación.",
+      en: "Interactive web platform for fire safety decisions in microgravity and partial gravity (Moon/Mars). Unifies 20+ NASA PSI investigations and 100+ runs in Supabase with probabilistic ML predictions (GPR), interactive visualizations, and a 0 hallucination Hybrid RAG Copilot with strict literal citations. 4th Place & Best Innovation + Research Mention."
+    },
+    image: `${PATHS.projects}/flareapp.jpg`, // Guarda una captura de FLARE en public/projects/flare.jpg
+    tags: ["Next.js", "TypeScript", "FastAPI", "Python", "PostgreSQL", "Tailwind CSS", "HTML", "CSS"],
+    actions: [
+      {
+        label: { es: "Ver Demo", en: "Live Demo" },
+        url: "https://nasa-space-apps-mjiz-lac.vercel.app",
+        icon: Globe,
+      },
+    ],
+    featured: true,
+  },
+  
   {
     id: "vyv",
     title: {
@@ -374,51 +433,6 @@ export const projectsData: Project[] = [
     featured: true,
   },
 
-  {
-    id: "montecristo",
-    title: {
-
-      es: "Sitio web corporativo + E-commerce - MonteCristo",
-      en: "Corporate website + E-commerce - MonteCristo"
-    },
-    description: {
-      es: "Sitio web corporativo y Plataforma e-commerce completa con gestión de inventario, cotizaciones y panel administrativo. Implementación de carrito de compras, procesamiento de pedidos y sistema de búsqueda avanzada.",
-      en: "Corporate website and complete e-commerce platform with inventory management, quotes, and admin panel. Implementation of shopping cart, order processing, and advanced search system.",
-    },
-    image: `${PATHS.projects}/ecommerce.jpg`,
-    tags: ["Next.js", "TypeScript", ".NET", "SQL", "Tailwind CSS", "HTML", "CSS"],
-    actions: [
-      {
-        label: { es: "Ver Demo", en: "Live Demo" },
-        url: "https://comercialmontecristo.vercel.app",
-        icon: Globe,
-      },
-    ],
-    featured: true,
-  },
-
-  {
-    id: "dashboard-financiero",
-    title: {
-
-      es: "Dashboard web - Predicción de Ventas, Trazabilidad y Gestión (según rol)",
-      en: "Sales forecast, Traceability & Management (by role) - Dashboard web"
-    },
-    description: {
-      es: "2 Dashboards web inteligentes (para ejecutivos y gerentes) con predicciones financieras, clasificación de clientes y ejecutivos por riesgo. Excelente UI/UX y visualizaciones efectivas. Procesa datos históricos y se conecta a un motor de Machine Learning propio. Hecho en HackaDISC 2026 en 3 días para INSECAP",
-      en: "2 Intelligent dashboards web (for executives and managers) with financial predictions, customers and managers classification by risk. Excellent UI/UX and effective visualizations. Processes historical data and connects to a Machine Learning engine. Built in 3 days for INSECAP's HackaDISC 2026 event."
-    },
-    image: `${PATHS.projects}/dashboard.png`,
-    tags: ["Next.js", "FastAPI", "ApacheECharts", "TypeScript", "Python", "PostgreSQL", "Tailwind", "HTML", "CSS"],
-    actions: [
-      {
-        label: { es: "Ver Demo", en: "Live Demo" },
-        url: "https://dashboard-comercial-insecap.vercel.app",
-        icon: Globe,
-      },
-    ],
-    featured: true,
-  },
 
   {
     id: "dashboard-ventas-clientes",
@@ -453,13 +467,35 @@ export const projectsData: Project[] = [
     featured: true,
   },
 
+  {
+    id: "yireh-servicios-carga",
+    title: {
+      es: "App Servicios de Carga & Nube M365 – Transportes Yireh",
+      en: "Cargo Logistics PWA & M365 Cloud – Transportes Yireh"
+    },
+    description: {
+      es: "App web/móvil (PWA) para +30 conductores en terreno que reemplaza reportes por WhatsApp, comprime fotos para zonas con baja señal y exporta Estados de Pago (EDP) en Excel en un clic (+500 servicios). Complementada con migración de 2 dominios y correos a Microsoft 365/Exchange Online e intranet corporativa en SharePoint.",
+      en: "Web/Mobile App (PWA) for 30+ field drivers replacing WhatsApp reports with client-side photo compression for low-signal zones and 1-click Excel billing (EDP) export (500+ services). Complemented with a 2-domain Microsoft 365/Exchange Online migration and SharePoint intranet."
+    },
+    image: `${PATHS.projects}/yireh_app.jpg`, // Guarda una captura/mockup en public/projects/yireh_app.jpg
+    tags: ["Next.js", "TypeScript", "PostgreSQL", "Tailwind CSS", "HTML", "CSS", "Microsoft Business 365"],
+    actions: [
+      {
+        label: { es: "Ver Demo", en: "Live Demo" },
+        url: "https://servicios-transportes-yireh.vercel.app",
+        icon: Globe,
+      },
+    ],
+    featured: true,
+  },
+
 
   {
     id: "bygcompras",
     title: {
 
-      es: "Sistema de Solicitudes de Compra - ByG",
-      en: "Purchasing requests System - ByG"
+      es: "Sistema de Solicitudes de Compra - ByG Ingeniería",
+      en: "Purchasing requests System - ByG Ingeniería"
     },
     description: {
       es: "Sistema de solicitudes de compra para empresa de ingeniería con contexto minero, eléctrico, industrial y construcción. Gestión automatizada de solicitudes de compra, proveedores, cotizaciones, órdenes de compra y usuarios. Solicitado por ByG Ingeniería.",
@@ -477,34 +513,25 @@ export const projectsData: Project[] = [
     featured: true,
   },
 
+
   {
-    id: "predictor-financiero",
+    id: "montecristo",
     title: {
 
-      es: "Predictor Financiero de Pagos y Clientes",
-      en: "Financial Predictor for Payments and Customers"
+      es: "Sitio web corporativo + E-commerce - MonteCristo",
+      en: "Corporate website + E-commerce - MonteCristo"
     },
     description: {
-      es: "Sistema web inteligente que permite anticipar el comportamiento de pago de clientes clasificándolos por riesgo y predecir cuánto tardarán en pagar. Procesa datos históricos y se conecta a un motor de Machine Learning propio. Hecho en HackaDISC 2025 en 3 días para INSECAP",
-      en: "Intelligent web system that anticipates customer payment behavior by classifying them by risk and predicting payment time. Processes historical data and connects to a Machine Learning engine. Built in 3 days for INSECAP's HackaDISC event."
+      es: "Sitio web corporativo y Plataforma e-commerce completa con gestión de inventario, cotizaciones y panel administrativo. Implementación de carrito de compras, procesamiento de pedidos y sistema de búsqueda avanzada.",
+      en: "Corporate website and complete e-commerce platform with inventory management, quotes, and admin panel. Implementation of shopping cart, order processing, and advanced search system.",
     },
-    image: `${PATHS.projects}/predictorfinanciero.jpg`,
-    tags: ["Next.js", ".NET", "FastAPI", "TypeScript", "C#", "Python", "PostgreSQL", "Tailwind", "HTML", "CSS"],
+    image: `${PATHS.projects}/ecommerce.jpg`,
+    tags: ["Next.js", "TypeScript", ".NET", "SQL", "Tailwind CSS", "HTML", "CSS"],
     actions: [
       {
-        label: { es: "Frontend", en: "Frontend" },
-        url: "https://github.com/GPScript1/GPS_Frontend",
-        icon: Github,
-      },
-      {
-        label: { es: "Backend", en: "Backend" },
-        url: "https://github.com/GPScript1/GPS_API",
-        icon: Github,
-      },
-      {
-        label: { es: "Motor IA", en: "AI Motor" },
-        url: "https://github.com/GPScript1/fastAPI",
-        icon: Github,
+        label: { es: "Ver Demo", en: "Live Demo" },
+        url: "https://comercialmontecristo.vercel.app",
+        icon: Globe,
       },
     ],
     featured: false,
@@ -553,24 +580,6 @@ export const projectsData: Project[] = [
       { label: { es: "Jugar", en: "Play" }, url: "https://drive.google.com/drive/folders/1RsVCCFfieG5lmR7pz2dfUTeXlvIuLkbW?usp=sharing", icon: Gamepad2 },
     ],
   },
-    {
-    id: "ratings-bebidas",
-    title: {
-      es: "Predicción de Ratings de Bebidas",
-      en: "Beverage Rating Prediction"
-    },
-    description: {
-      es: "Sistema de Análisis de datos para predecir ratings de bebidas extrayendo datos con Web Scrapping. Análisis exploratorio, limpieza de datos, modelos de regresión y clasificación.",
-      en: "Data Analysis system to predict beverage ratings extracting data with Web Scraping. Exploratory analysis, data cleaning, regression and classification models."
-    },
-    image: `${PATHS.projects}/datascience.png`,
-    tags: ["Python", "Scikit-learn", "Matplotlib", "Seaborn", "Selenium"],
-    actions: [
-      { label: { es: "Version 1", en: "Version 1" }, url: "https://github.com/xPrismatico/Taller1-DataScience", icon: Github },
-      { label: { es: "Version 2", en: "Version 2" }, url: "https://github.com/xPrismatico/Taller2-DataScience", icon: Github },
-    ],
-  },
-
 
 ];
 
@@ -621,7 +630,7 @@ export const specializations = [
   { es: "Ingeniería de Software", en: "Software Engineering" },
   { es: "Desarrollo Web/Móvil", en: "Web/Mobile Development" },
   { es: "Sistemas a Medida", en: "Custom Systems" },
-  { es: "Prototipado y Diseño", en: "Prototyping & Design" },
+  { es: "Prototipado y Diseño UI/UX", en: "Prototyping & UI/UX Design" },
   { es: "Desarrollo de Videojuegos", en: "Game Development" },
 ];
 
