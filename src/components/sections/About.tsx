@@ -15,16 +15,30 @@ import {
 import SectionTitle from "@/components/ui/SectionTitle";
 import Card from "@/components/ui/Card";
 import StatCard from "@/components/modules/StatCard";
-import { GraduationCap, MapPin, Calendar, ExternalLink, Terminal } from "lucide-react";
+import {
+  GraduationCap,
+  MapPin,
+  Calendar,
+  ExternalLink,
+  Terminal,
+  ChevronDown,
+  Lightbulb,
+} from "lucide-react";
 import { EASE_OUT_EXPO, VIEWPORT_ONCE } from "@/config/motion";
 import { cn } from "@/libs/utils";
 
 const PHOTO_INTERVAL_MS = 6500;
+const PARAGRAPH_VIEWPORT = {
+  once: true,
+  amount: 0.45 as const,
+  margin: "0px 0px -85px 0px",
+};
 
 export default function About() {
   const { language, t } = useLanguage();
   const { reduceMotion } = useAccessibility();
   const [photoIndex, setPhotoIndex] = useState(0);
+  const [expandedSpecId, setExpandedSpecId] = useState<string | null>(null);
 
   useEffect(() => {
     if (reduceMotion) return;
@@ -99,7 +113,7 @@ export default function About() {
                       src={currentPhoto.src}
                       alt={currentPhoto.alt[language]}
                       fill
-                      quality={82}
+                      quality={85}
                       sizes="(max-width: 1024px) 100vw, 480px"
                       className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                     />
@@ -189,29 +203,36 @@ export default function About() {
             </Card>
           </m.div>
 
-          {/* Right Column: Concise Narrative + Specialization Matrix */}
-          <m.div
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={VIEWPORT_ONCE}
-            transition={{ duration: 0.6, delay: 0.1, ease: EASE_OUT_EXPO }}
-            className="lg:col-span-7 space-y-6"
-          >
-            <div className="space-y-4 text-base sm:text-[1.05rem] text-muted-foreground leading-relaxed">
+          {/* Right Column: Progressive Scroll-Revealed Narrative + Expandable Plain-Language Specializations */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="space-y-5 text-base sm:text-[1.05rem] text-muted-foreground leading-relaxed">
               {language === "es" ? (
                 <>
-                  <p>
+                  <m.p
+                    initial={{ opacity: 0, y: 26 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={PARAGRAPH_VIEWPORT}
+                    transition={{ duration: 0.62, delay: 0.04, ease: EASE_OUT_EXPO }}
+                    className="border-l-2 border-primary/30 pl-4 transition-colors duration-300 hover:border-primary/70"
+                  >
                     Construyo sistemas{" "}
-                    <span className="font-semibold text-primary-text">fullstack en producción</span> y
-                    plataformas de{" "}
+                    <span className="font-semibold text-primary-text">fullstack en producción</span>{" "}
+                    y plataformas de{" "}
                     <span className="font-semibold text-primary-text">análisis de datos e IA</span>{" "}
                     orientadas a automatizar operaciones críticas — desde inspección ferroviaria
                     offline en <strong className="font-semibold text-foreground">FCAB</strong> y
                     gestión de flotas en{" "}
                     <strong className="font-semibold text-foreground">Transportes Yireh</strong>{" "}
-                    (+500 servicios) hasta plataformas con ML y RAG verificable.
-                  </p>
-                  <p>
+                    (+500 servicios) hasta plataformas con ML, RAG, informes y gráficos analíticos.
+                  </m.p>
+
+                  <m.p
+                    initial={{ opacity: 0, y: 26 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={PARAGRAPH_VIEWPORT}
+                    transition={{ duration: 0.62, delay: 0.14, ease: EASE_OUT_EXPO }}
+                    className="border-l-2 border-primary/30 pl-4 transition-colors duration-300 hover:border-primary/70"
+                  >
                     Mi ventaja técnica se sostiene en arquitectura limpia, estándares de calidad y
                     capacidad comprobada de{" "}
                     <span className="font-medium text-foreground underline decoration-primary/45 decoration-2 underline-offset-4">
@@ -219,8 +240,15 @@ export default function About() {
                     </span>
                     : más de 3 años formando estudiantes en 7 asignaturas de ingeniería y liderando
                     equipos en NASA Space Apps, HackaDISC y GOTA UCN (2× 1° lugar).
-                  </p>
-                  <p>
+                  </m.p>
+
+                  <m.p
+                    initial={{ opacity: 0, y: 26 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={PARAGRAPH_VIEWPORT}
+                    transition={{ duration: 0.62, delay: 0.24, ease: EASE_OUT_EXPO }}
+                    className="border-l-2 border-primary/30 pl-4 transition-colors duration-300 hover:border-primary/70"
+                  >
                     Complemento el rigor de ingeniería con criterio visual en{" "}
                     <strong className="font-semibold text-foreground">
                       diseño UI/UX, accesibilidad WCAG y visualización efectiva de datos
@@ -230,13 +258,21 @@ export default function About() {
                       decisiones medibles en negocio y operación
                     </span>
                     .
-                  </p>
+                  </m.p>
                 </>
               ) : (
                 <>
-                  <p>
+                  <m.p
+                    initial={{ opacity: 0, y: 26 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={PARAGRAPH_VIEWPORT}
+                    transition={{ duration: 0.62, delay: 0.04, ease: EASE_OUT_EXPO }}
+                    className="border-l-2 border-primary/30 pl-4 transition-colors duration-300 hover:border-primary/70"
+                  >
                     I engineer{" "}
-                    <span className="font-semibold text-primary-text">production fullstack systems</span>{" "}
+                    <span className="font-semibold text-primary-text">
+                      production fullstack systems
+                    </span>{" "}
                     and{" "}
                     <span className="font-semibold text-primary-text">data &amp; AI platforms</span>{" "}
                     built to automate critical operations — from offline-first railway inspection at{" "}
@@ -244,16 +280,30 @@ export default function About() {
                     logistics for{" "}
                     <strong className="font-semibold text-foreground">Transportes Yireh</strong>{" "}
                     (500+ services) to citation-grounded ML &amp; RAG applications.
-                  </p>
-                  <p>
+                  </m.p>
+
+                  <m.p
+                    initial={{ opacity: 0, y: 26 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={PARAGRAPH_VIEWPORT}
+                    transition={{ duration: 0.62, delay: 0.14, ease: EASE_OUT_EXPO }}
+                    className="border-l-2 border-primary/30 pl-4 transition-colors duration-300 hover:border-primary/70"
+                  >
                     My engineering delivery combines clean architecture with proven{" "}
                     <span className="font-medium text-foreground underline decoration-primary/45 decoration-2 underline-offset-4">
                       technical leadership and clear communication
                     </span>
                     : over 3 years mentoring students across 7 core CS courses and serving as Tech
                     Lead at NASA Space Apps, HackaDISC, and GOTA UCN (2× 1st place).
-                  </p>
-                  <p>
+                  </m.p>
+
+                  <m.p
+                    initial={{ opacity: 0, y: 26 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={PARAGRAPH_VIEWPORT}
+                    transition={{ duration: 0.62, delay: 0.24, ease: EASE_OUT_EXPO }}
+                    className="border-l-2 border-primary/30 pl-4 transition-colors duration-300 hover:border-primary/70"
+                  >
                     I pair systems rigor with precision{" "}
                     <strong className="font-semibold text-foreground">
                       UI/UX craft, WCAG accessibility, and effective data visualization
@@ -263,36 +313,115 @@ export default function About() {
                       measurable operational impact
                     </span>
                     .
-                  </p>
+                  </m.p>
                 </>
               )}
             </div>
 
-            {/* Areas of Specialization */}
-            <Card className="p-5 sm:p-6">
-              <h3 className="text-base sm:text-lg font-bold text-foreground mb-4 flex items-center gap-2.5">
-                <span className="h-5 w-1 rounded-full bg-primary" aria-hidden="true" />
-                {language === "es" ? "Áreas de especialización" : "Areas of specialization"}
-              </h3>
+            {/* Interactive Collapsible Areas of Specialization (Plain-Language + Real Examples) */}
+            <m.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={VIEWPORT_ONCE}
+              transition={{ duration: 0.58, delay: 0.1, ease: EASE_OUT_EXPO }}
+            >
+              <Card className="p-5 sm:p-6">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2.5">
+                    <span className="h-5 w-1 rounded-full bg-primary" aria-hidden="true" />
+                    {language === "es" ? "Áreas de especialización" : "Areas of specialization"}
+                  </h3>
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {language === "es"
+                      ? "Presiona un área para ver ejemplo"
+                      : "Tap an area to see an example"}
+                  </span>
+                </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {specializations.map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="group flex items-center gap-2.5 rounded-xl border border-border bg-muted/40 px-3.5 py-2.5 transition-colors hover:border-primary/40 hover:bg-primary-soft/60"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="h-2 w-2 shrink-0 rounded-full bg-primary/70 transition-transform group-hover:scale-125 group-hover:bg-primary"
-                    />
-                    <span className="text-sm font-medium text-foreground/90">
-                      {item[language]}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          </m.div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-start">
+                  {specializations.map((item) => {
+                    const isExpanded = expandedSpecId === item.id;
+                    const panelId = `spec-panel-${item.id}`;
+                    return (
+                      <div
+                        key={item.id}
+                        className={cn(
+                          "group rounded-xl border transition-all duration-200",
+                          isExpanded
+                            ? "border-primary/55 bg-primary-soft/55 shadow-[0_0_20px_-6px_rgba(37,99,235,0.35)]"
+                            : "border-border bg-muted/40 hover:border-primary/45 hover:bg-primary-soft/40 hover:shadow-[0_0_16px_-6px_rgba(37,99,235,0.3)]"
+                        )}
+                      >
+                        <button
+                          type="button"
+                          aria-expanded={isExpanded}
+                          aria-controls={panelId}
+                          onClick={() =>
+                            setExpandedSpecId((prev) => (prev === item.id ? null : item.id))
+                          }
+                          className="flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5 text-left cursor-pointer"
+                        >
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <span
+                              aria-hidden="true"
+                              className={cn(
+                                "h-2 w-2 shrink-0 rounded-full transition-all duration-200",
+                                isExpanded
+                                  ? "scale-125 bg-primary shadow-[0_0_8px_rgba(59,130,246,0.8)]"
+                                  : "bg-primary/70 group-hover:scale-125 group-hover:bg-primary"
+                              )}
+                            />
+                            <span className="text-sm font-semibold text-foreground/92 leading-snug">
+                              {item.title[language]}
+                            </span>
+                          </span>
+
+                          <ChevronDown
+                            aria-hidden="true"
+                            className={cn(
+                              "h-4 w-4 shrink-0 text-muted-foreground transition-all duration-200 group-hover:text-primary-text",
+                              isExpanded && "rotate-180 text-primary-text"
+                            )}
+                          />
+                        </button>
+
+                        <AnimatePresence initial={false}>
+                          {isExpanded && (
+                            <m.div
+                              id={panelId}
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: "auto", opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.26, ease: EASE_OUT_EXPO }}
+                              className="overflow-hidden"
+                            >
+                              <div className="space-y-2.5 border-t border-border/65 px-3.5 pb-3.5 pt-2.5">
+                                <p className="text-xs sm:text-[0.8125rem] text-muted-foreground leading-relaxed">
+                                  {item.summary[language]}
+                                </p>
+                                <div className="flex items-start gap-2 rounded-lg border border-primary/20 bg-surface/80 px-2.5 py-2">
+                                  <Lightbulb
+                                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary-text"
+                                    aria-hidden="true"
+                                  />
+                                  <p className="text-xs text-foreground/90 leading-relaxed">
+                                    <span className="font-semibold text-primary-text">
+                                      {language === "es" ? "Ejemplo: " : "Example: "}
+                                    </span>
+                                    {item.example[language]}
+                                  </p>
+                                </div>
+                              </div>
+                            </m.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    );
+                  })}
+                </div>
+              </Card>
+            </m.div>
+          </div>
         </div>
 
         {/* Full-Width Architectural Precision Telemetry Strip */}

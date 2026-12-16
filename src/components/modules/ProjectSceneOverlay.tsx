@@ -822,31 +822,83 @@ function SeleneGameScene({ is3D }: { is3D: boolean }) {
           </>
         )}
 
-        {/* SELENE — White Cat with Flowing Red Cape */}
+        {/* SELENE — Unmistakable White Cat with Pointed Ears, Whiskers, Curving Tail & Flowing Red Cape */}
         <m.g
-          initial={{ x: 138, y: 66 }}
+          initial={{ x: 132, y: 58 }}
           animate={
             is3D
-              ? { x: [138, 206, 260], y: [66, 48, 60] }
-              : { x: [138, 178, 212, 248, 280], y: [66, 36, 52, 32, 62] }
+              ? { x: [132, 200, 252], y: [58, 38, 52] }
+              : { x: [132, 174, 206, 242, 272], y: [58, 28, 44, 24, 54] }
           }
-          transition={{ duration: 1.12, delay: 0.12, ease: "easeInOut" }}
+          transition={{ duration: 1.15, delay: 0.12, ease: "easeInOut" }}
         >
-          {/* Flowing Crimson Cape */}
+          {/* Animated Curving White Cat Tail wagging gracefully behind */}
           <m.path
-            d="M4 14 Q-12 17 -16 25 Q-4 26 7 20 Z"
-            fill="#DC2626"
-            animate={{ rotate: [0, -10, 6, 0] }}
-            transition={{ duration: 0.55, repeat: 1 }}
-            style={{ transformOrigin: "5px 16px" }}
+            d="M4 25 C-6 23 -10 12 -4 7 C-1 4.5 2 6.5 1 10"
+            fill="none"
+            stroke="#0F172A"
+            strokeWidth="5.2"
+            strokeLinecap="round"
+            animate={{ rotate: [0, 12, -8, 6, 0] }}
+            transition={{ duration: 0.75, repeat: 1 }}
+            style={{ transformOrigin: "4px 25px" }}
           />
-          <ellipse cx="12" cy="20" rx="9" ry="7" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.8" />
-          <polygon points="12,4 14.5,11 9.5,11" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.6" strokeLinejoin="round" />
-          <polygon points="20,4 22.5,11 17.5,11" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.6" strokeLinejoin="round" />
-          <circle cx="16" cy="12" r="7" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.8" />
-          <circle cx="18" cy="11.5" r="1.2" fill="#0F172A" />
-          <circle cx="14.5" cy="11.5" r="1.2" fill="#0F172A" />
-          <line x1="9" y1="18" x2="19" y2="18" stroke="#DC2626" strokeWidth="2.4" strokeLinecap="round" />
+          <m.path
+            d="M4 25 C-6 23 -10 12 -4 7 C-1 4.5 2 6.5 1 10"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            animate={{ rotate: [0, 12, -8, 6, 0] }}
+            transition={{ duration: 0.75, repeat: 1 }}
+            style={{ transformOrigin: "4px 25px" }}
+          />
+
+          {/* Flowing Crimson Red Superhero Cape fluttering dynamically */}
+          <m.path
+            d="M14 19 C3 20 -11 23 -17 31 C-7 33 4 30 14 25 Z"
+            fill="#DC2626"
+            stroke="#991B1B"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+            animate={{ rotate: [0, -11, 7, -5, 0] }}
+            transition={{ duration: 0.65, repeat: 1 }}
+            style={{ transformOrigin: "14px 20px" }}
+          />
+
+          {/* Little White Paws tucked in mid-air leap */}
+          <ellipse cx="9" cy="31" rx="3.4" ry="2.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.4" />
+          <ellipse cx="22" cy="30.5" rx="3.4" ry="2.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.4" />
+
+          {/* Sleek White Cat Body */}
+          <ellipse cx="14.5" cy="25" rx="10.5" ry="7.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.8" />
+
+          {/* Distinct Pointed Triangular Cat Ears (clearly visible above head!) + Pink Inner Ears */}
+          <polygon points="15,10 17.5,0 22,8.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.7" strokeLinejoin="round" />
+          <polygon points="16.8,8.5 18.2,3.2 20.6,8" fill="#FDA4AF" />
+
+          <polygon points="24,8.5 28.5,0 30.5,10.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.7" strokeLinejoin="round" />
+          <polygon points="25.2,8.2 27.8,3.2 29.1,9" fill="#FDA4AF" />
+
+          {/* White Cat Head */}
+          <ellipse cx="23" cy="14.5" rx="8.6" ry="7.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.8" />
+
+          {/* Expressive Eyes + Tiny Pink Nose */}
+          <circle cx="20.2" cy="13.8" r="1.45" fill="#0F172A" />
+          <circle cx="26.2" cy="13.8" r="1.45" fill="#0F172A" />
+          <circle cx="20.6" cy="13.3" r="0.45" fill="#FFFFFF" />
+          <circle cx="26.6" cy="13.3" r="0.45" fill="#FFFFFF" />
+          <polygon points="22.1,15.8 24.5,15.8 23.3,17.2" fill="#FB7185" />
+
+          {/* Delicate Cat Whiskers */}
+          <line x1="12.5" y1="15.2" x2="17" y2="15.6" stroke="#475569" strokeWidth="1" strokeLinecap="round" />
+          <line x1="12.8" y1="17.4" x2="17.2" y2="16.9" stroke="#475569" strokeWidth="1" strokeLinecap="round" />
+          <line x1="29.2" y1="15.6" x2="33.6" y2="15.2" stroke="#475569" strokeWidth="1" strokeLinecap="round" />
+          <line x1="29" y1="16.9" x2="33.4" y2="17.4" stroke="#475569" strokeWidth="1" strokeLinecap="round" />
+
+          {/* Red Cape Collar Clasp */}
+          <path d="M15.5 20.5 Q22 23 27.5 20" fill="none" stroke="#DC2626" strokeWidth="2.8" strokeLinecap="round" />
+          <circle cx="22.5" cy="21.5" r="1.6" fill="#FBBF24" />
         </m.g>
       </svg>
     </div>

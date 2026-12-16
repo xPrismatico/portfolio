@@ -69,14 +69,18 @@ export default function Navbar() {
         aria-label={language === "es" ? "Navegación principal" : "Main navigation"}
         className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8"
       >
-        {/* Clean Editorial Wordmark with Signature Blue Dot */}
+        {/* Clean Editorial Wordmark: "SF." on mobile, "Samuel Fuentes." on sm+ */}
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           className="group inline-flex items-center py-1 pr-2 text-left leading-none cursor-pointer"
           aria-label="Samuel Fuentes — Ir al inicio"
         >
-          <span className="text-base sm:text-lg font-extrabold tracking-tight text-foreground transition-colors group-hover:text-primary-text">
+          <span className="sm:hidden text-lg font-extrabold tracking-tight text-foreground transition-colors group-hover:text-primary-text">
+            SF
+            <span className="text-primary font-black">.</span>
+          </span>
+          <span className="hidden sm:inline text-lg font-extrabold tracking-tight text-foreground transition-colors group-hover:text-primary-text">
             Samuel Fuentes
             <span className="text-primary font-black">.</span>
           </span>

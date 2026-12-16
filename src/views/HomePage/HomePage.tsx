@@ -1,4 +1,5 @@
 import Hero from "@/components/sections/Hero";
+import TechMarquee from "@/components/modules/TechMarquee";
 import About from "@/components/sections/About";
 import Skills from "@/components/sections/Skills";
 import Experience from "@/components/sections/Experience";
@@ -12,6 +13,7 @@ export default function HomePage() {
   return (
     <div className="flex w-full flex-col">
       <Hero />
+      <TechMarquee />
       <About />
       <Skills />
       <Experience />

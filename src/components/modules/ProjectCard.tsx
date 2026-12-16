@@ -112,7 +112,7 @@ export default function ProjectCard({
             src={project.image}
             alt={project.title[language]}
             fill
-            quality={80}
+            quality={85}
             loading="lazy"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             onLoad={() => setImageLoaded(true)}

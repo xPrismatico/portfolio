@@ -273,7 +273,7 @@ export default function Contact() {
                         src={activePreview.image}
                         alt={activePreview.title[language]}
                         fill
-                        quality={72}
+                        quality={75}
                         loading="lazy"
                         sizes="300px"
                         className="object-cover"

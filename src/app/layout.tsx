@@ -40,7 +40,7 @@ const SITE_URL = "https://samuel-fuentes.vercel.app";
 export const metadata: Metadata = {
   title: "Samuel Fuentes | Ing. Software Fullstack, UI/UX & Datos",
   description:
-    "Ingeniero de Software Fullstack especializado en sistemas web/móvil en producción, diseño UI/UX de precisión, análisis de datos e IA (Next.js, .NET, FastAPI).",
+    "Diseño y construyo sistemas web/móvil en producción, automatizaciones, plataformas con IA, predicción y analítica operativa (Next.js, .NET, FastAPI).",
   metadataBase: new URL(SITE_URL),
   alternates: {
     canonical: "/",
@@ -53,11 +53,11 @@ export const metadata: Metadata = {
     siteName: "Samuel Fuentes — Portafolio",
     title: "Samuel Fuentes | Ing. Software Fullstack, UI/UX & Datos",
     description:
-      "Sistemas web/móvil en producción, plataformas con IA y visualización de datos para ferrocarriles, logística y empresas de ingeniería.",
+      "Sistemas web/móvil en producción, automatizaciones, plataformas con IA, predicción y analítica operativa.",
     url: SITE_URL,
     images: [
       {
-        url: "/og-image.png",
+        url: "/og-image.png?v=2",
         width: 1200,
         height: 630,
         type: "image/png",
@@ -71,10 +71,10 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Samuel Fuentes | Ing. Software Fullstack, UI/UX & Datos",
     description:
-      "Portafolio de ingeniería fullstack, UI/UX de precisión y visualización de datos.",
+      "Sistemas web/móvil en producción, automatizaciones, diseño UI/UX de precisión, IA y visualización de datos.",
     images: [
       {
-        url: "/og-image.png",
+        url: "/og-image.png?v=2",
         alt: "Samuel Fuentes Ávila — Ingeniero de Software Fullstack, UI/UX y Datos",
       },
     ],

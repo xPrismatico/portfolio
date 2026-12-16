@@ -414,7 +414,6 @@ export default function Skills() {
                                 color={skill.color}
                                 darkColor={skill.darkColor}
                                 isIlluminated={isIlluminated}
-                                onPointerEnter={clearSweep}
                                 customClass="w-full sm:w-auto"
                               />
                             );

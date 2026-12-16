@@ -98,6 +98,13 @@ export interface AboutPhoto {
   alt: LocalizedText;
 }
 
+export interface SpecializationItem {
+  id: string;
+  title: LocalizedText;
+  summary: LocalizedText;
+  example: LocalizedText;
+}
+
 export interface TeachingItem {
   id: string;
   course: LocalizedText;

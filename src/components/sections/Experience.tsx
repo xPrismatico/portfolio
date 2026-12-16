@@ -400,7 +400,7 @@ export default function Experience() {
                       src={item.image}
                       alt={item.title[language]}
                       fill
-                      quality={72}
+                      quality={75}
                       loading="lazy"
                       decoding="async"
                       sizes="(max-width: 640px) 84vw, 430px"

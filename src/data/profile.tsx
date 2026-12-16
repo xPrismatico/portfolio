@@ -34,6 +34,7 @@ import type {
   Project,
   SkillCategory,
   SocialLink,
+  SpecializationItem,
   Stat,
   Highlight,
   TeachingItem,
@@ -42,7 +43,7 @@ import type {
 export const PATHS = {
   cv: "/cv/CV.pdf",
   poster: "/projects/poster_dashboard.pdf",
-  profile: "/profile/me2.jpg",
+  profile: "/profile/me-cutout.png",
   aboutPhoto: "/experiences/nasa_hackathon.jpg",
   projects: "/projects",
 } as const;
@@ -58,12 +59,20 @@ export const TECH_ICONS: Record<string, string> = {
   CSS: "/icons/css.svg",
   HTML: "/icons/html-5.svg",
   "Next.js": "/icons/nextjs-icon.svg",
+  React: "/icons/react.svg",
   FastAPI: "/icons/fastapi.svg",
   Python: "/icons/python.svg",
   PostgreSQL: "/icons/postgresql.svg",
   MySQL: "/icons/mysql.svg",
+  SQL: "/icons/sql.svg",
+  Supabase: "/icons/supabase.svg",
+  "Apache ECharts": "/icons/echarts.svg",
+  "Microsoft 365": "/icons/microsoft365.svg",
+  Figma: "/icons/figma.svg",
   Unity: "/icons/unity.svg",
   Java: "/icons/java.svg",
+  PixelStudio: "/icons/pixelstudio.svg",
+  BlockBench: "/icons/blockbench.svg",
 };
 
 export const highlightsData: Highlight[] = [
@@ -859,15 +868,103 @@ export const teachingTimelineData: TeachingItem[] = [
   },
 ];
 
-export const specializations = [
-  { es: "Desarrollo Full Stack", en: "Full Stack Development" },
-  { es: "Análisis de Datos", en: "Data Analysis" },
-  { es: "Machine Learning", en: "Machine Learning" },
-  { es: "Ingeniería de Software", en: "Software Engineering" },
-  { es: "Desarrollo Web / Móvil", en: "Web / Mobile Development" },
-  { es: "Sistemas a Medida", en: "Custom Systems" },
-  { es: "Prototipado y Diseño UI/UX", en: "Prototyping & UI/UX Design" },
-  { es: "Desarrollo de Videojuegos", en: "Game Development" },
+export const specializations: SpecializationItem[] = [
+  {
+    id: "fullstack",
+    title: { es: "Desarrollo Full Stack", en: "Full-Stack Development" },
+    summary: {
+      es: "Construyo una aplicación completa de principio a fin: tanto lo que las personas ven y usan en pantalla como el servidor, la seguridad y la base de datos que la hacen funcionar por detrás.",
+      en: "I build complete applications from end to end — both the screens people interact with and the servers, security, and databases powering everything behind the scenes.",
+    },
+    example: {
+      es: "En Transportes Yireh creé la app móvil que usan +30 conductores junto al sistema central que guarda y ordena más de 500 servicios.",
+      en: "For Transportes Yireh, I built the mobile app used by 30+ drivers together with the backend database managing 500+ transport jobs.",
+    },
+  },
+  {
+    id: "data-viz",
+    title: { es: "Análisis y Visualización de Datos", en: "Data Analysis & Visualization" },
+    summary: {
+      es: "Transformo planillas extensas y datos dispersos en gráficos claros e interactivos para que cualquier persona entienda qué está pasando y tome decisiones rápidas.",
+      en: "I turn large spreadsheets and raw numbers into clear, interactive charts so anyone can spot trends, issues, and opportunities in seconds.",
+    },
+    example: {
+      es: "Paneles interactivos que muestran ventas, costos y cumplimiento operativo de un vistazo, sin tener que leer tablas interminables.",
+      en: "Interactive dashboards showing revenue, costs, and operational KPIs at a glance instead of digging through endless spreadsheets.",
+    },
+  },
+  {
+    id: "ml-ai",
+    title: { es: "Machine Learning & IA", en: "Machine Learning & AI" },
+    summary: {
+      es: "Creo modelos que aprenden de datos pasados para anticipar resultados y asistentes con inteligencia artificial que responden apoyándose solo en documentos reales verificables.",
+      en: "I build predictive models that learn from historical data and AI assistants that answer questions strictly from verified source documents.",
+    },
+    example: {
+      es: "FLARE: asistente con IA sobre +20 estudios de la NASA que responde preguntas técnicas citando textualmente la fuente original sin inventar información.",
+      en: "FLARE: an AI research assistant over 20+ NASA studies that answers technical questions with exact source citations and zero guesswork.",
+    },
+  },
+  {
+    id: "software-eng",
+    title: { es: "Ingeniería de Software", en: "Software Engineering" },
+    summary: {
+      es: "Aplico orden, pruebas y buenas prácticas profesionales para que un sistema sea confiable, fácil de actualizar en el tiempo y seguro frente a errores o fallas.",
+      en: "I apply structured engineering, testing, and quality standards so software stays reliable, secure, and easy to evolve over time.",
+    },
+    example: {
+      es: "Sistemas críticos en operaciones ferroviarias (FCAB) diseñados con trazabilidad, validación de datos y continuidad ante fallas de red.",
+      en: "Mission-critical railway systems (FCAB) engineered for safety compliance, data integrity, and reliable field operation.",
+    },
+  },
+  {
+    id: "web-mobile",
+    title: { es: "Desarrollo Web / Móvil", en: "Web & Mobile Development" },
+    summary: {
+      es: "Creo plataformas rápidas que funcionan igual de bien en computador, iPhone o Android, incluso sin señal de internet cuando se trabaja en terreno.",
+      en: "I build fast apps that adapt smoothly to desktops, iPhones, and Android phones — even working offline when teams are out in the field.",
+    },
+    example: {
+      es: "Apps usadas en faena donde el operador registra formularios y fotos desde el celular sin señal y todo se sincroniza solo al volver a conectarse.",
+      en: "Field apps where operators log forms and photos without cell reception and everything syncs automatically once signal returns.",
+    },
+  },
+  {
+    id: "custom-systems",
+    title: { es: "Sistemas a Medida", en: "Custom Software Systems" },
+    summary: {
+      es: "Desarrollo herramientas hechas exactamente para la forma en que trabaja tu negocio, en vez de obligar al equipo a adaptarse a programas genéricos.",
+      en: "I craft software tailored to how a business actually works instead of forcing teams to bend around rigid off-the-shelf tools.",
+    },
+    example: {
+      es: "Sistema de solicitudes de compra y cotizaciones para ByG Ingeniería que reemplaza largas cadenas de correos y planillas manuales.",
+      en: "A purchase-request and quoting platform for ByG Ingeniería replacing messy email chains and manual spreadsheets.",
+    },
+  },
+  {
+    id: "ui-ux",
+    title: { es: "Prototipado y Diseño UI/UX", en: "Prototyping & UI/UX Design" },
+    summary: {
+      es: "Diseño cómo se ve y se recorre cada pantalla antes de programarla para que sea agradable, intuitiva, rápida de entender y accesible para todo público.",
+      en: "I map out how every screen looks and flows before coding so the product feels intuitive, clear, and accessible to everyone.",
+    },
+    example: {
+      es: "Prototipos interactivos en Figma y sitios accesibles (WCAG 2.1 AA) con modo claro/oscuro, ajuste de texto y filtros para daltonismo.",
+      en: "Interactive Figma prototypes and WCAG 2.1 AA interfaces featuring light/dark themes, text scaling, and color-vision filters.",
+    },
+  },
+  {
+    id: "automation-arch",
+    title: { es: "Automatización y Arquitectura", en: "Automation & Architecture" },
+    summary: {
+      es: "Elimino tareas repetitivas haciendo que el software ejecute procesos automáticamente y organizo sus cimientos para que crezca sin volverse lento ni caerse.",
+      en: "I eliminate repetitive manual tasks through automated workflows and design clean system foundations so platforms scale effortlessly.",
+    },
+    example: {
+      es: "Flujos automáticos que generan reportes, envían cotizaciones y respaldan datos en segundos sobre una arquitectura modular preparada para crecer.",
+      en: "Automated pipelines that generate reports, dispatch quotes, and sync records in seconds on a modular architecture built to grow.",
+    },
+  },
 ];
 
 export const certificationsData: Certification[] = [
