@@ -111,7 +111,7 @@ export default function About() {
                   className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/65 via-black/25 to-transparent z-10"
                 />
 
-                <span className="absolute bottom-3 left-3 right-3 z-20 inline-flex w-fit max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full bg-black/72 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                <span className="absolute bottom-3 left-3 right-3 z-20 inline-flex w-fit max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full bg-black/82 px-3 py-1 text-xs font-medium text-white">
                   <Terminal className="h-3.5 w-3.5 text-cyan-300 shrink-0" aria-hidden="true" />
                   <span className="truncate">{currentPhoto.badge[language]}</span>
                 </span>
@@ -201,57 +201,68 @@ export default function About() {
               {language === "es" ? (
                 <>
                   <p>
-                    Me especializo en{" "}
-                    <span className="font-semibold text-primary-text">desarrollo full stack</span> y{" "}
-                    <span className="font-semibold text-primary-text">análisis de datos</span>, con
-                    experiencia real automatizando procesos y diseñando sistemas listos para producción.
-                    Me apasiona la <strong className="font-semibold text-foreground">ingeniería de software</strong>{" "}
-                    y crear arquitecturas limpias, escalables y seguras.
+                    Construyo sistemas{" "}
+                    <span className="font-semibold text-primary-text">fullstack en producción</span> y
+                    plataformas de{" "}
+                    <span className="font-semibold text-primary-text">análisis de datos e IA</span>{" "}
+                    orientadas a automatizar operaciones críticas — desde inspección ferroviaria
+                    offline en <strong className="font-semibold text-foreground">FCAB</strong> y
+                    gestión de flotas en{" "}
+                    <strong className="font-semibold text-foreground">Transportes Yireh</strong>{" "}
+                    (+500 servicios) hasta plataformas con ML y RAG verificable.
                   </p>
                   <p>
-                    Mi mayor factor diferenciador es unir rigor técnico con sólidas{" "}
-                    <strong className="font-semibold text-foreground">habilidades humanas</strong>. Más de 3 años
-                    enseñando programación y matemáticas en la universidad consolidaron mi{" "}
-                    <span className="font-medium text-foreground underline decoration-primary/40 decoration-2 underline-offset-4">
-                      comunicación efectiva, liderazgo y trabajo en equipo
+                    Mi ventaja técnica se sostiene en arquitectura limpia, estándares de calidad y
+                    capacidad comprobada de{" "}
+                    <span className="font-medium text-foreground underline decoration-primary/45 decoration-2 underline-offset-4">
+                      liderazgo técnico y comunicación clara
                     </span>
-                    , respaldado por mi participación activa en proyectos de industria y hackatones.
+                    : más de 3 años formando estudiantes en 7 asignaturas de ingeniería y liderando
+                    equipos en NASA Space Apps, HackaDISC y GOTA UCN (2× 1° lugar).
                   </p>
                   <p>
-                    Además, mi afinidad por el dibujo potencia mi criterio en{" "}
+                    Complemento el rigor de ingeniería con criterio visual en{" "}
                     <strong className="font-semibold text-foreground">
-                      diseño UI/UX, creatividad y atención al detalle
+                      diseño UI/UX, accesibilidad WCAG y visualización efectiva de datos
                     </strong>
-                    . Construyo soluciones que resuelven necesidades concretas y entregan{" "}
-                    <span className="font-semibold text-primary-text">valor estratégico medible</span>.
+                    , convirtiendo requisitos complejos en interfaces claras que respaldan{" "}
+                    <span className="font-semibold text-primary-text">
+                      decisiones medibles en negocio y operación
+                    </span>
+                    .
                   </p>
                 </>
               ) : (
                 <>
                   <p>
-                    I specialize in{" "}
-                    <span className="font-semibold text-primary-text">fullstack development</span> and{" "}
-                    <span className="font-semibold text-primary-text">data analysis</span>, with hands-on
-                    experience automating workflows and shipping production systems. I am passionate about{" "}
-                    <strong className="font-semibold text-foreground">software engineering</strong> and
-                    designing clean, scalable, and secure architectures.
+                    I engineer{" "}
+                    <span className="font-semibold text-primary-text">production fullstack systems</span>{" "}
+                    and{" "}
+                    <span className="font-semibold text-primary-text">data &amp; AI platforms</span>{" "}
+                    built to automate critical operations — from offline-first railway inspection at{" "}
+                    <strong className="font-semibold text-foreground">FCAB</strong> and fleet
+                    logistics for{" "}
+                    <strong className="font-semibold text-foreground">Transportes Yireh</strong>{" "}
+                    (500+ services) to citation-grounded ML &amp; RAG applications.
                   </p>
                   <p>
-                    My biggest differentiator is combining engineering depth with strong{" "}
-                    <strong className="font-semibold text-foreground">human skills</strong>. Over 3 years
-                    teaching programming and mathematics strengthened my{" "}
-                    <span className="font-medium text-foreground underline decoration-primary/40 decoration-2 underline-offset-4">
-                      clear communication, leadership, and teamwork
+                    My engineering delivery combines clean architecture with proven{" "}
+                    <span className="font-medium text-foreground underline decoration-primary/45 decoration-2 underline-offset-4">
+                      technical leadership and clear communication
                     </span>
-                    , backed by industry projects and competitive hackathons.
+                    : over 3 years mentoring students across 7 core CS courses and serving as Tech
+                    Lead at NASA Space Apps, HackaDISC, and GOTA UCN (2× 1st place).
                   </p>
                   <p>
-                    In addition, my background in drawing sharpens my eye for{" "}
+                    I pair systems rigor with precision{" "}
                     <strong className="font-semibold text-foreground">
-                      UI/UX craft, creativity, and detail
+                      UI/UX craft, WCAG accessibility, and effective data visualization
                     </strong>
-                    . I focus on building practical solutions that deliver{" "}
-                    <span className="font-semibold text-primary-text">measurable strategic value</span>.
+                    , turning dense workflows into focused interfaces that drive{" "}
+                    <span className="font-semibold text-primary-text">
+                      measurable operational impact
+                    </span>
+                    .
                   </p>
                 </>
               )}

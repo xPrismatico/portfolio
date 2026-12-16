@@ -1,12 +1,15 @@
 // src/components/ui/ColorVisionFilters.tsx
-// Scientifically calibrated Brettel/Vienot SVG color matrices for color vision deficiency assistance
+// Scientifically calibrated Brettel/Vienot SVG color matrices for color vision deficiency assistance.
+// Explicit width="0" height="0" without overflow:hidden ensures iOS WebKit resolves filter IDs reliably.
 
 export default function ColorVisionFilters() {
   return (
     <svg
       aria-hidden="true"
       focusable="false"
-      className="pointer-events-none fixed h-0 w-0 overflow-hidden"
+      width="0"
+      height="0"
+      style={{ position: "absolute", width: 0, height: 0, pointerEvents: "none" }}
     >
       <defs>
         {/* Protanopia (Red-blind) */}

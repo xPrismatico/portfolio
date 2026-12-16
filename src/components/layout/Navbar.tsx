@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useAccessibility } from "@/contexts/AccessibilityContext";
 import { Moon, Sun, Menu, X, Globe } from "lucide-react";
 import { m, AnimatePresence } from "motion/react";
 import { cn } from "@/libs/utils";
@@ -21,16 +22,33 @@ export default function Navbar() {
   );
   const { resolvedTheme, setTheme } = useTheme();
   const { language, toggleLanguage, t } = useLanguage();
+  const { isMenuOpen: isA11yOpen, setIsMenuOpen: setA11yOpen } = useAccessibility();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Close mobile drawer when Accessibility menu opens or on Escape key
+  useEffect(() => {
+    if (isA11yOpen && isMobileMenuOpen) {
+      queueMicrotask(() => setIsMobileMenuOpen(false));
+    }
+  }, [isA11yOpen, isMobileMenuOpen]);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsMobileMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isMobileMenuOpen]);
 
   const activeSection = useScrollSpy(SECTION_IDS);
 
+  // Clean 5-item primary nav (reduced header noise; Formación sits directly under Proyectos & linked in Footer)
   const navLinks = [
     { name: t.navbar.about, href: "#about", id: "about" },
     { name: t.navbar.skills, href: "#skills", id: "skills" },
     { name: t.navbar.experience, href: "#experience", id: "experience" },
     { name: t.navbar.projects, href: "#projects", id: "projects" },
-    { name: t.navbar.certifications, href: "#certifications", id: "certifications" },
     { name: t.navbar.contact, href: "#contact", id: "contact" },
   ];
 
@@ -64,10 +82,12 @@ export default function Navbar() {
           </span>
         </button>
 
-        {/* Desktop Links */}
-        <div className="hidden lg:flex items-center gap-1">
+        {/* Desktop Links — High-contrast legible styling */}
+        <div className="hidden lg:flex items-center gap-1.5">
           {navLinks.map((link) => {
-            const isActive = activeSection === link.id;
+            const isActive =
+              activeSection === link.id ||
+              (link.id === "projects" && activeSection === "certifications");
             return (
               <a
                 key={link.id}
@@ -75,10 +95,10 @@ export default function Navbar() {
                 onClick={(e) => scrollToSection(e, link.href)}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "relative rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  "relative rounded-lg px-3.5 py-2 text-sm font-medium transition-colors",
                   isActive
-                    ? "text-primary-text font-semibold"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
+                    ? "text-foreground font-semibold"
+                    : "text-foreground/75 hover:text-foreground hover:bg-muted/70"
                 )}
               >
                 {link.name}
@@ -86,7 +106,7 @@ export default function Navbar() {
                   <m.span
                     layoutId="navbar-active-indicator"
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    className="absolute inset-x-2.5 -bottom-[0.12rem] h-0.5 rounded-full bg-primary"
+                    className="absolute inset-x-3 -bottom-[0.12rem] h-0.5 rounded-full bg-primary"
                   />
                 )}
               </a>
@@ -161,7 +181,10 @@ export default function Navbar() {
           {/* Mobile Hamburger Trigger */}
           <m.button
             type="button"
-            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            onClick={() => {
+              setA11yOpen(false);
+              setIsMobileMenuOpen((prev) => !prev);
+            }}
             whileTap={{ scale: 0.92 }}
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-navigation-drawer"

@@ -4,9 +4,6 @@ import { useId } from "react";
 import { m } from "motion/react";
 import { EASE_OUT_EXPO } from "@/config/motion";
 
-export const SCENE_DURATION_MS = 1550;
-export const SCENE_COOLDOWN_MS = 10_000;
-
 interface ProjectSceneOverlayProps {
   projectId: string;
 }
@@ -889,7 +886,7 @@ export default function ProjectSceneOverlay({ projectId }: ProjectSceneOverlayPr
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.98 }}
       transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-      className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-xl border border-primary/25 bg-surface/96 backdrop-blur-sm shadow-inner"
+      className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-xl border border-primary/25 bg-surface shadow-inner"
     >
       {renderScene()}
     </m.div>

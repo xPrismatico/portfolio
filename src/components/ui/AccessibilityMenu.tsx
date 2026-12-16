@@ -86,26 +86,27 @@ export default function AccessibilityMenu() {
         type="button"
         onClick={toggleMenu}
         whileHover={{ y: -1 }}
-        whileTap={{ scale: 0.93 }}
+        whileTap={{ scale: 0.94 }}
         aria-expanded={isMenuOpen}
         aria-haspopup="dialog"
         aria-controls="accessibility-panel"
         aria-label={t.accessibility.buttonLabel}
         title={t.accessibility.buttonLabel}
         className={cn(
-          "group relative inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-colors cursor-pointer",
+          "group relative inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border px-2.5 sm:px-3 transition-colors cursor-pointer",
           isMenuOpen || hasActiveCustomizations
             ? "border-primary/50 bg-primary-soft text-primary-text shadow-sm"
-            : "border-border bg-surface text-foreground/80 hover:border-primary/40 hover:bg-primary-soft/60 hover:text-primary-text"
+            : "border-border bg-surface text-foreground/90 hover:border-primary/40 hover:bg-primary-soft/60 hover:text-primary-text"
         )}
       >
         <m.span
-          animate={isMenuOpen ? { rotate: 18, scale: 1.08 } : { rotate: 0, scale: 1 }}
+          animate={isMenuOpen ? { rotate: 14, scale: 1.06 } : { rotate: 0, scale: 1 }}
           transition={{ type: "spring", stiffness: 360, damping: 20 }}
           className="inline-flex transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110"
         >
-          <Accessibility className="h-[1.15rem] w-[1.15rem]" aria-hidden="true" />
+          <Accessibility className="h-[1.1rem] w-[1.1rem]" aria-hidden="true" />
         </m.span>
+        <span className="hidden sm:inline font-mono text-xs font-semibold">Aa</span>
         {hasActiveCustomizations && (
           <span
             aria-hidden="true"

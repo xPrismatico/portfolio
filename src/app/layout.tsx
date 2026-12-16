@@ -4,8 +4,8 @@ import AppProviders from "@/components/providers/AppProviders";
 import Navbar from "@/components/layout/Navbar";
 import ColorVisionFilters from "@/components/ui/ColorVisionFilters";
 import ScrollProgress from "@/components/ui/ScrollProgress";
-import PageIntro from "@/components/ui/PageIntro";
-import SiteStarfield from "@/components/ui/SiteStarfield";
+import ArchitecturalBackdrop from "@/components/ui/ArchitecturalBackdrop";
+import SkipToContent from "@/components/ui/SkipToContent";
 import "./globals.css";
 
 const montserrat = Montserrat({
@@ -30,27 +30,38 @@ export const viewport: Viewport = {
   maximumScale: 5,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
-    { media: "(prefers-color-scheme: dark)", color: "#090e1a" },
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
   ],
 };
 
+const SITE_URL = "https://samuel-fuentes.vercel.app";
+
 export const metadata: Metadata = {
-  title: "Samuel Fuentes | Ing. Software & Fullstack",
+  title: "Samuel Fuentes | Ing. Software Fullstack, UI/UX & Datos",
   description:
-    "Portafolio profesional de Samuel Fuentes Ávila — Ingeniero de Software Fullstack, Diseño UI/UX y Analista de Datos. Explora proyectos en producción, experiencia, habilidades y formación.",
-  metadataBase: new URL("https://samuel-fuentes.vercel.app"),
+    "Ingeniero de Software Fullstack especializado en sistemas web/móvil en producción, diseño UI/UX de precisión, análisis de datos e IA (Next.js, .NET, FastAPI).",
+  metadataBase: new URL(SITE_URL),
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
   openGraph: {
-    title: "Samuel Fuentes | Ing. Software Fullstack",
+    siteName: "Samuel Fuentes — Portafolio",
+    title: "Samuel Fuentes | Ing. Software Fullstack, UI/UX & Datos",
     description:
-      "Ingeniero de Software Fullstack, Diseño UI/UX y Análisis de Datos. Explora proyectos en producción, experiencia, habilidades y formación.",
-    url: "https://samuel-fuentes.vercel.app",
+      "Sistemas web/móvil en producción, plataformas con IA y visualización de datos para ferrocarriles, logística y empresas de ingeniería.",
+    url: SITE_URL,
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Samuel Fuentes Ávila — Ingeniero de Software Fullstack",
+        type: "image/png",
+        alt: "Samuel Fuentes Ávila — Ingeniero de Software Fullstack, UI/UX y Datos",
       },
     ],
     locale: "es_CL",
@@ -58,10 +69,15 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Samuel Fuentes | Ingeniero de Software Fullstack",
+    title: "Samuel Fuentes | Ing. Software Fullstack, UI/UX & Datos",
     description:
-      "Portafolio profesional de Samuel Fuentes. Desarrollador Fullstack, Diseño UI/UX y Análisis de Datos.",
-    images: ["/og-image.png"],
+      "Portafolio de ingeniería fullstack, UI/UX de precisión y visualización de datos.",
+    images: [
+      {
+        url: "/og-image.png",
+        alt: "Samuel Fuentes Ávila — Ingeniero de Software Fullstack, UI/UX y Datos",
+      },
+    ],
   },
 };
 
@@ -83,15 +99,9 @@ export default function RootLayout({
       >
         <AppProviders>
           <ColorVisionFilters />
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-xl focus:bg-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-lg"
-          >
-            Saltar al contenido principal
-          </a>
-          <PageIntro />
+          <SkipToContent />
           <ScrollProgress />
-          <SiteStarfield />
+          <ArchitecturalBackdrop />
           <Navbar />
           <div className="color-vision-target relative z-10 flex min-h-dvh flex-col">
             <main id="main-content" className="flex-grow pt-16">

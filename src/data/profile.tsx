@@ -282,8 +282,8 @@ export const personalInfo = {
   location: "Antofagasta, Chile",
   mapUrl: "https://www.google.com/maps/place/Antofagasta",
   about: {
-    es: "Estudiante de 5º año con pasión y experiencia en ingeniería de software, desarrollo web fullstack y ciencia de datos. Construyo soluciones innovadoras de valor estratégico real combinando arquitectura limpia, UI/UX de precisión y aprendizaje continuo.",
-    en: "5th-year engineering student with hands-on experience in software engineering, fullstack web development, and data science. I build innovative solutions with real strategic value through clean architecture, precision UI/UX, and continuous learning.",
+    es: "Diseño y construyo sistemas web/móvil en producción, plataformas con IA y analítica operativa combinando arquitectura escalable, UI/UX de precisión y ciencia de datos.",
+    en: "I architect and ship production web/mobile systems, AI platforms, and operational analytics combining clean architecture, precision UI/UX, and data science.",
   },
   cvUrl: PATHS.cv,
   contact: {
@@ -927,6 +927,20 @@ export const certificationsData: Certification[] = [
     },
     link: "https://www.udemy.com/certificate/UC-30709159-7386-47a7-9768-c11287f60e26/",
     type: "course",
+  },
+  {
+    id: "minor-datascience",
+    title: {
+      es: "Minor en Data Science",
+      en: "Minor in Data Science",
+    },
+    issuer: "Universidad Católica del Norte (UCN)",
+    date: "2025 - 2026",
+    description: {
+      es: "Especialización en análisis de datos, modelado predictivo/clasificador con Machine Learning, visualización efectiva de datos y procesamiento analítico orientado a decisiones estratégicas.",
+      en: "Specialization in data analytics, predictive and classification Machine Learning modeling, effective data visualization, and analytical pipelines for strategic decision-making.",
+    },
+    type: "education",
   },
   {
     id: "ing-ucn",

@@ -41,9 +41,11 @@ export const dictionary = {
     hero: {
       greeting: "Hola, soy",
       availability: "Disponible",
+      summary:
+        "Diseño y construyo sistemas web/móvil en producción, plataformas con IA y analítica operativa para ferrocarriles, logística y equipos de ingeniería.",
       contactCta: "Contáctame",
       cvCta: "Descargar CV",
-      projectsCta: "Ver proyectos",
+      projectsCta: "Ver casos de estudio",
       scrollDown: "Explorar portafolio",
     },
     sections: {
@@ -140,9 +142,11 @@ export const dictionary = {
     hero: {
       greeting: "Hi, I'm",
       availability: "Available",
+      summary:
+        "I architect and ship production web/mobile applications, AI platforms, and operational analytics for railway, logistics, and engineering teams.",
       contactCta: "Contact Me",
       cvCta: "Download CV",
-      projectsCta: "View Projects",
+      projectsCta: "View case studies",
       scrollDown: "Explore portfolio",
     },
     sections: {

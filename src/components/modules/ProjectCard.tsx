@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { m, AnimatePresence } from "motion/react";
 import { ArrowUpRight, ChevronDown, ChevronUp, Star } from "lucide-react";
@@ -9,12 +10,19 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useAccessibility } from "@/contexts/AccessibilityContext";
 import { TECH_ICONS } from "@/data/profile";
 import Button from "@/components/ui/Button";
-import ProjectSceneOverlay, {
-  SCENE_COOLDOWN_MS,
-  SCENE_DURATION_MS,
-} from "@/components/modules/ProjectSceneOverlay";
 import { cn } from "@/libs/utils";
-import { EASE_OUT_EXPO, VIEWPORT_ONCE } from "@/config/motion";
+import {
+  EASE_OUT_EXPO,
+  PROJECT_SCENE_COOLDOWN_MS,
+  PROJECT_SCENE_DURATION_MS,
+  VIEWPORT_ONCE,
+} from "@/config/motion";
+
+// Code-split all 9 project SVG micro-scenes out of the initial JS bundle (0 KB until triggered!)
+const ProjectSceneOverlay = dynamic(
+  () => import("@/components/modules/ProjectSceneOverlay"),
+  { ssr: false }
+);
 
 interface ProjectCardProps {
   project: Project;
@@ -54,9 +62,9 @@ export default function ProjectCard({
 
     timerRef.current = window.setTimeout(() => {
       setIsScenePlaying(false);
-      cooldownUntilRef.current = performance.now() + SCENE_COOLDOWN_MS;
+      cooldownUntilRef.current = performance.now() + PROJECT_SCENE_COOLDOWN_MS;
       timerRef.current = null;
-    }, SCENE_DURATION_MS);
+    }, PROJECT_SCENE_DURATION_MS);
   }, [reduceMotion, isScenePlaying]);
 
   useEffect(() => {
@@ -121,7 +129,7 @@ export default function ProjectCard({
 
           {project.featured && (
             <div className="absolute top-3 right-3 z-10">
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/40 bg-slate-950/80 px-2.5 py-1 text-xs font-semibold text-amber-300 backdrop-blur-sm shadow-sm">
+              <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/40 bg-slate-950/90 px-2.5 py-1 text-xs font-semibold text-amber-300 shadow-sm">
                 <Star className="h-3 w-3 fill-amber-300" aria-hidden="true" />
                 {t.sections.projects.featured}
               </span>

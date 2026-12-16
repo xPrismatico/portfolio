@@ -1,5 +1,5 @@
 // src/config/motion.ts
-// Calibrated scroll-reveal presets so animations visibly play as the user reaches each section
+// Calibrated scroll-reveal presets & project micro-scene timing constants
 
 export const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -21,3 +21,6 @@ export const SECTION_REVEAL = {
   viewport: VIEWPORT_ONCE,
   transition: { duration: 0.56, ease: EASE_OUT_EXPO },
 };
+
+export const PROJECT_SCENE_DURATION_MS = 1550;
+export const PROJECT_SCENE_COOLDOWN_MS = 10_000;

@@ -315,8 +315,8 @@ export default function Contact() {
                 </span>
               </div>
 
-              {/* Animated Numeric Summary */}
-              <div className="mt-7 grid w-full grid-cols-3 gap-3 border-y border-border py-5">
+              {/* Animated Numeric Summary (clean responsive wrapping on 360px + 125% text scale) */}
+              <div className="mt-7 grid w-full grid-cols-1 min-[380px]:grid-cols-3 gap-4 sm:gap-3 border-y border-border py-5">
                 {stats.map((stat) => (
                   <div key={stat.label.en} className="flex flex-col items-center px-1">
                     <div className="font-mono text-xl sm:text-2xl font-extrabold text-foreground">

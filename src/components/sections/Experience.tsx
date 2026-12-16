@@ -48,7 +48,7 @@ const INFINITE_DATA = [...highlightsData, ...highlightsData, ...highlightsData];
 
 export default function Experience() {
   const { language, t } = useLanguage();
-  const { reduceMotion, textScale } = useAccessibility();
+  const { reduceMotion, textScale, contrastMode } = useAccessibility();
 
   const containerRef = useRef<HTMLDivElement>(null);
   const activeIndexRef = useRef(0);
@@ -389,7 +389,9 @@ export default function Experience() {
                     "flex w-full min-h-[29.5rem] flex-col overflow-hidden rounded-2xl border bg-surface transition-[transform,opacity,border-color,box-shadow] duration-300 ease-out group",
                     isActive
                       ? "scale-100 opacity-100 border-primary/50 shadow-xl ring-1 ring-primary/15"
-                      : "scale-[0.96] opacity-65 hover:opacity-90 border-border shadow-sm"
+                      : contrastMode === "high"
+                        ? "scale-[0.97] opacity-90 hover:opacity-100 border-border-strong shadow-sm"
+                        : "scale-[0.96] opacity-70 hover:opacity-95 border-border shadow-sm"
                   )}
                 >
                   {/* Card Media */}
@@ -398,24 +400,25 @@ export default function Experience() {
                       src={item.image}
                       alt={item.title[language]}
                       fill
-                      quality={78}
+                      quality={72}
                       loading="lazy"
+                      decoding="async"
                       sizes="(max-width: 640px) 84vw, 430px"
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div
                       aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent"
+                      className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent"
                     />
 
-                    {/* Type Badge */}
-                    <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-slate-950/75 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+                    {/* Type Badge (solid high-contrast pill — zero backdrop-blur repaint overhead on iOS!) */}
+                    <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-slate-950/90 px-3 py-1 text-xs font-semibold text-white">
                       <Icon className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
                       <span>{getTypeLabel(item.type)}</span>
                     </div>
 
                     {/* Period Badge */}
-                    <div className="absolute bottom-3 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-slate-950/75 px-2.5 py-1 font-mono text-xs font-medium text-slate-100 backdrop-blur-sm">
+                    <div className="absolute bottom-3 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-slate-950/90 px-2.5 py-1 font-mono text-xs font-medium text-slate-100">
                       <Calendar className="h-3 w-3 text-sky-300" aria-hidden="true" />
                       <span>{item.period}</span>
                     </div>
