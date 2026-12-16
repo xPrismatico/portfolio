@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/libs/utils";
 
 interface CopyButtonProps {
@@ -10,29 +11,48 @@ interface CopyButtonProps {
 }
 
 export default function CopyButton({ textToCopy, className }: CopyButtonProps) {
+  const { language } = useLanguage();
   const [copied, setCopied] = useState(false);
 
-  const handleCopy = (e: React.MouseEvent) => {
-    e.preventDefault(); // Evita que se dispare el click del padre
+  const handleCopy = async (e: React.MouseEvent) => {
+    e.preventDefault();
     e.stopPropagation();
-    navigator.clipboard.writeText(textToCopy);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(textToCopy);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Fallback ignored gracefully
+    }
   };
+
+  const label = copied
+    ? language === "es"
+      ? "Copiado"
+      : "Copied"
+    : language === "es"
+      ? "Copiar al portapapeles"
+      : "Copy to clipboard";
 
   return (
     <button
+      type="button"
       onClick={handleCopy}
+      aria-label={label}
+      title={label}
       className={cn(
-        "p-2 rounded-full transition-all duration-300 focus:outline-none",
-        copied 
-          ? "bg-green-500/20 text-green-500 hover:bg-green-500/30" 
-          : "bg-muted hover:bg-primary/10 hover:text-primary text-muted-foreground",
+        "inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors cursor-pointer",
+        copied
+          ? "border-success/30 bg-success-soft text-success"
+          : "border-border bg-muted/60 text-muted-foreground hover:border-primary/40 hover:bg-primary-soft hover:text-primary-text",
         className
       )}
-      title="Copiar"
     >
-      {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+      {copied ? (
+        <Check className="h-4 w-4" aria-hidden="true" />
+      ) : (
+        <Copy className="h-4 w-4" aria-hidden="true" />
+      )}
     </button>
   );
 }

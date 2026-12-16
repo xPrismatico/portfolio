@@ -1,18 +1,22 @@
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { dictionary, Language } from "@/libs/dictionary";
 
 interface LanguageContextProps {
   language: Language;
   toggleLanguage: () => void;
-  t: typeof dictionary.es; // Tipado automático basado en el diccionario
+  t: typeof dictionary.es;
 }
 
 const LanguageContext = createContext<LanguageContextProps | undefined>(undefined);
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguage] = useState<Language>("es");
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   const toggleLanguage = () => {
     setLanguage((prev) => (prev === "es" ? "en" : "es"));

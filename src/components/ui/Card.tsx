@@ -10,8 +10,8 @@ export default function Card({ children, className, hoverEffect = false, ...prop
   return (
     <div
       className={cn(
-        "rounded-2xl border border-border/50 bg-background/50 backdrop-blur-sm p-6 shadow-sm",
-        hoverEffect && "transition-all duration-300 hover:shadow-md hover:bg-muted/20 hover:-translate-y-1",
+        "rounded-2xl p-6",
+        hoverEffect ? "surface-card-interactive hover:-translate-y-0.5" : "surface-card",
         className
       )}
       {...props}

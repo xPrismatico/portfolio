@@ -1,255 +1,356 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import { AnimatePresence, m } from "motion/react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { personalInfo, socialLinks, stats } from "@/data/profile";
+import { personalInfo, projectsData, socialLinks, stats } from "@/data/profile";
 import SectionTitle from "@/components/ui/SectionTitle";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import CopyButton from "@/components/modules/CopyButton";
-import { Mail, Send, Download, MessageCircle, ExternalLink, Phone } from "lucide-react";
-import Image from "next/image";
-import { motion } from "framer-motion";
+import AnimatedCounter from "@/components/ui/AnimatedCounter";
+import {
+  AnimatedDownloadIcon,
+  AnimatedMailIcon,
+  AnimatedPhoneIcon,
+} from "@/components/ui/AnimatedIcons";
+import { useAccessibility } from "@/contexts/AccessibilityContext";
+import { MessageCircle, ExternalLink, Layers } from "lucide-react";
+import { EASE_OUT_EXPO, VIEWPORT_ONCE } from "@/config/motion";
 
-// Tecnologías específicas para el badge de contacto (Iconos SVG o Lucide)
-// Como ejemplo rápido usaré texto, pero idealmente usarías TechBadge si quieres iconos
-const contactTechs = ["Next.js", "React", ".NET", "Python", "Unity", "Java", "SQL", "C#", "TypeScript", "Machine Learning"];
+const CONTACT_TECHS = [
+  "Next.js",
+  "React",
+  "TypeScript",
+  ".NET",
+  "FastAPI",
+  "Python",
+  "PostgreSQL",
+  "Figma",
+  "Machine Learning",
+  "Unity",
+];
 
 export default function Contact() {
   const { language, t } = useLanguage();
+  const { reduceMotion } = useAccessibility();
+
+  // Rapid Project Showcase Reel inside "¿Listo para colaborar?"
+  const [previewIdx, setPreviewIdx] = useState(0);
+  const [previewPaused, setPreviewPaused] = useState(false);
+
+  useEffect(() => {
+    if (reduceMotion || previewPaused) return;
+    const timer = window.setInterval(() => {
+      setPreviewIdx((prev) => (prev + 1) % projectsData.length);
+    }, 2200);
+    return () => window.clearInterval(timer);
+  }, [reduceMotion, previewPaused]);
+
+  const activePreview = projectsData[previewIdx];
 
   return (
-    <section id="contact" className="py-20 relative overflow-hidden"> {/* Reduced padding */}
-      
-      {/* Fondo decorativo sutil */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-500/5 rounded-full blur-[100px] -z-10" />
+    <section
+      id="contact"
+      className="relative py-16 sm:py-20 lg:py-24 bg-muted/20 border-t border-border/50"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionTitle
+          index={t.sections.contact.index}
+          title={t.sections.contact.title}
+          subtitle={t.sections.contact.subtitle}
+        />
 
-      <div className="container mx-auto px-4 md:px-8 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-        >
-          <SectionTitle 
-            title={t.navbar.contact} 
-            subtitle={language === "es" ? "¿Tienes un proyecto en mente? ¡Hablemos!" : "Have a project in mind? Let's talk!"} 
-          />
-        </motion.div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 mt-8 max-w-6xl mx-auto"> {/* Compact grid */}
-          
-          {/* COLUMNA IZQUIERDA: Información de Contacto Directo */}
-          <motion.div 
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
-            className="space-y-6 flex flex-col h-full"
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8 items-stretch">
+          {/* Left Column: Direct Contact Channels */}
+          <m.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_ONCE}
+            transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
+            className="lg:col-span-6 flex flex-col gap-5"
           >
-            <Card className="p-6 md:p-8 flex-1 flex flex-col justify-between border-primary/10">
+            <Card className="flex-1 flex flex-col justify-between p-5 sm:p-7">
               <div>
-                <h3 className="text-xl md:text-2xl font-bold mb-6">
-                  {language === "es" ? "Información de Contacto" : "Contact Information"}
+                <h3 className="text-lg sm:text-xl font-bold text-foreground mb-5">
+                  {language === "es" ? "Canales Directos" : "Direct Channels"}
                 </h3>
-                
-                <div className="space-y-3 sm:space-y-4">
-                  {/* Tarjeta 1: Email */}
-                  <div 
-                    onClick={() => window.open(`mailto:${personalInfo.contact.email}`, '_blank')}
-                    className="group flex items-center justify-between gap-2 sm:gap-4 p-3 sm:p-4 rounded-2xl bg-card border border-border/50 transition-all duration-300 hover:border-blue-500/50 hover:shadow-md cursor-pointer active:scale-[0.98] active:bg-muted/50"
-                  >
-                    {/* Contenedor Izquierdo (Icono + Texto) con min-w-0 y flex-1 para truncar bien */}
-                    <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
-                      {/* Reducimos sutilmente el icono en móviles muy pequeños */}
-                      <div className="h-10 w-10 sm:h-12 sm:w-12 shrink-0 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-500 group-hover:bg-blue-500 group-hover:text-white transition-all duration-300">
-                        <Mail className="h-5 w-5 sm:h-6 sm:w-6 group-hover:scale-110 transition-transform duration-300" />
+
+                <div className="space-y-3">
+                  {/* Email with Opening Envelope Icon */}
+                  <div className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-background/70 p-3.5 transition-colors hover:border-primary/45 hover:bg-surface-elevated">
+                    <a
+                      href={`mailto:${personalInfo.contact.email}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex min-w-0 flex-1 items-center gap-3.5"
+                    >
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-soft text-primary-text">
+                        <AnimatedMailIcon className="h-5 w-5" />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[10px] sm:text-xs text-muted-foreground font-medium mb-0.5 group-hover:text-foreground transition-colors truncate">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-medium text-muted-foreground">
                           {language === "es" ? "Correo Electrónico" : "Email"}
                         </p>
-                        {/* El truncate aquí ahora sí funcionará gracias al min-w-0 superior */}
-                        <p className="text-xs sm:text-sm md:text-base font-bold text-foreground truncate">
+                        <p className="text-sm sm:text-base font-bold text-foreground truncate group-hover:text-primary-text transition-colors">
                           {personalInfo.contact.email}
                         </p>
                       </div>
-                    </div>
-                    
-                    {/* Botones de acción (shrink-0 para que nunca sean aplastados ni expulsados) */}
-                    <div className="flex items-center gap-1 sm:gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+                    </a>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <CopyButton textToCopy={personalInfo.contact.email} />
-                      <a 
-                        href={`mailto:${personalInfo.contact.email}`} 
-                        target="_blank" 
+                      <a
+                        href={`mailto:${personalInfo.contact.email}`}
+                        target="_blank"
                         rel="noopener noreferrer"
-                        className="p-1.5 sm:p-2 rounded-lg text-muted-foreground hover:text-blue-500 hover:bg-blue-500/10 transition-colors"
+                        aria-label={language === "es" ? "Enviar correo" : "Send email"}
                         title={language === "es" ? "Enviar correo" : "Send email"}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-muted/60 text-muted-foreground hover:border-primary/40 hover:bg-primary-soft hover:text-primary-text transition-colors"
                       >
-                        <ExternalLink className="h-4 w-4 sm:h-5 sm:w-5" />
+                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
                       </a>
                     </div>
                   </div>
 
-                  {/* Tarjeta 2: WhatsApp */}
-                  <div 
-                    onClick={() => window.open(personalInfo.contact.whatsappUrl, '_blank')}
-                    className="group flex items-center justify-between gap-2 sm:gap-4 p-3 sm:p-4 rounded-2xl bg-card border border-border/50 transition-all duration-300 hover:border-green-500/50 hover:shadow-md cursor-pointer active:scale-[0.98] active:bg-muted/50"
-                  >
-                    <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
-                      <div className="h-10 w-10 sm:h-12 sm:w-12 shrink-0 rounded-xl bg-green-500/10 flex items-center justify-center text-green-500 group-hover:bg-green-500 group-hover:text-white transition-all duration-300">
-                        {/* NOTA: Si en el paso anterior creaste e importaste WhatsAppIcon, puedes cambiar MessageCircle por WhatsAppIcon aquí */}
-                        <MessageCircle className="h-5 w-5 sm:h-6 sm:w-6 group-hover:scale-110 transition-transform duration-300" />
+                  {/* WhatsApp */}
+                  <div className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-background/70 p-3.5 transition-colors hover:border-success/45 hover:bg-surface-elevated">
+                    <a
+                      href={personalInfo.contact.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex min-w-0 flex-1 items-center gap-3.5"
+                    >
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-success/25 bg-success-soft text-success">
+                        <MessageCircle
+                          className="h-5 w-5 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12"
+                          aria-hidden="true"
+                        />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[10px] sm:text-xs text-muted-foreground font-medium mb-0.5 group-hover:text-foreground transition-colors truncate">
-                          {language === "es" ? "WhatsApp Directo" : "WhatsApp Direct"}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-medium text-muted-foreground">
+                          {language === "es" ? "WhatsApp Directo" : "Direct WhatsApp"}
                         </p>
-                        <p className="text-xs sm:text-sm md:text-base font-bold text-foreground truncate">
+                        <p className="text-sm sm:text-base font-bold text-foreground truncate group-hover:text-success transition-colors">
                           {personalInfo.contact.phone}
                         </p>
                       </div>
-                    </div>
-                    
-                    <div className="flex items-center gap-1 sm:gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+                    </a>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <CopyButton textToCopy={personalInfo.contact.phone} />
-                      <a 
-                        href={personalInfo.contact.whatsappUrl} 
-                        target="_blank" 
+                      <a
+                        href={personalInfo.contact.whatsappUrl}
+                        target="_blank"
                         rel="noopener noreferrer"
-                        className="p-1.5 sm:p-2 rounded-lg text-muted-foreground hover:text-green-500 hover:bg-green-500/10 transition-colors"
-                        title={language === "es" ? "Enviar mensaje" : "Send message"}
+                        aria-label={language === "es" ? "Abrir WhatsApp" : "Open WhatsApp"}
+                        title={language === "es" ? "Abrir WhatsApp" : "Open WhatsApp"}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-muted/60 text-muted-foreground hover:border-success/40 hover:bg-success-soft hover:text-success transition-colors"
                       >
-                        <ExternalLink className="h-4 w-4 sm:h-5 sm:w-5" />
+                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
                       </a>
                     </div>
                   </div>
 
-                  {/* Tarjeta 3: Llamada Telefónica */}
-                  <div 
-                    onClick={() => window.open(personalInfo.contact.phoneUrl, '_self')}
-                    className="group flex items-center justify-between gap-2 sm:gap-4 p-3 sm:p-4 rounded-2xl bg-card border border-border/50 transition-all duration-300 hover:border-purple-500/50 hover:shadow-md cursor-pointer active:scale-[0.98] active:bg-muted/50"
-                  >
-                    <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
-                      <div className="h-10 w-10 sm:h-12 sm:w-12 shrink-0 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-500 group-hover:bg-purple-500 group-hover:text-white transition-all duration-300">
-                        <Phone className="h-5 w-5 sm:h-6 sm:w-6 group-hover:scale-110 transition-transform duration-300" />
+                  {/* Phone Call with Tilting Ringing Icon */}
+                  <div className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-background/70 p-3.5 transition-colors hover:border-accent/45 hover:bg-surface-elevated">
+                    <a
+                      href={personalInfo.contact.phoneUrl}
+                      className="flex min-w-0 flex-1 items-center gap-3.5"
+                    >
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-accent/25 bg-accent-soft text-accent">
+                        <AnimatedPhoneIcon />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[10px] sm:text-xs text-muted-foreground font-medium mb-0.5 group-hover:text-foreground transition-colors truncate">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-medium text-muted-foreground">
                           {language === "es" ? "Llamada Telefónica" : "Phone Call"}
                         </p>
-                        <p className="text-xs sm:text-sm md:text-base font-bold text-foreground truncate">
+                        <p className="text-sm sm:text-base font-bold text-foreground truncate group-hover:text-accent transition-colors">
                           {personalInfo.contact.phone}
                         </p>
                       </div>
-                    </div>
-                    
-                    <div className="flex items-center gap-1 sm:gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+                    </a>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <CopyButton textToCopy={personalInfo.contact.phone} />
-                      <a 
-                        href={personalInfo.contact.phoneUrl} 
-                        target="_self" 
-                        className="p-1.5 sm:p-2 rounded-lg text-muted-foreground hover:text-purple-500 hover:bg-purple-500/10 transition-colors"
+                      <a
+                        href={personalInfo.contact.phoneUrl}
+                        aria-label={language === "es" ? "Llamar" : "Call"}
                         title={language === "es" ? "Llamar" : "Call"}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-muted/60 text-muted-foreground hover:border-accent/40 hover:bg-accent-soft hover:text-accent transition-colors"
                       >
-                        <ExternalLink className="h-4 w-4 sm:h-5 sm:w-5" />
+                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
                       </a>
                     </div>
                   </div>
                 </div>
-
               </div>
 
-              {/* Botón de CV Secundario */}
-              <div className="mt-6 pt-4 border-t border-border/50">
-                <a href={personalInfo.cvUrl} target="_blank" rel="noopener noreferrer">
-                  <Button className="w-full rounded-xl py-5 text-base font-semibold hover:bg-blue-700/90 text-white shadow-lg shadow-blue-900/20 text-base">
-                    <Download className="mr-2 h-4 w-4" />
-                    {language === "es" ? "Descargar CV" : "Download Resume"}
+              {/* CV Download Button (No "(PDF)", animated download arrow) */}
+              <div className="mt-6 pt-5 border-t border-border">
+                <a
+                  href={personalInfo.cvUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block w-full"
+                >
+                  <Button variant="primary" size="md" className="group w-full">
+                    <AnimatedDownloadIcon />
+                    <span>{t.hero.cvCta}</span>
                   </Button>
                 </a>
               </div>
             </Card>
 
-            {/* Redes Sociales Rápidas */}
-            <div className="grid grid-cols-4 gap-4">
+            {/* Quick Social Bar */}
+            <div className="grid grid-cols-4 gap-3">
               {socialLinks.map((link) => (
-                <a 
-                  key={link.name} 
-                  href={link.url} 
-                  target="_blank" 
-                  className="h-12 rounded-xl bg-card border border-border flex items-center justify-center text-gray hover:bg-primary hover:text-white hover:border-primary transition-all duration-300 group shadow-xl"
+                <a
+                  key={link.name}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   aria-label={link.name}
+                  title={link.name}
+                  className="group surface-card-interactive flex h-12 items-center justify-center rounded-xl text-foreground/80 hover:border-primary/50 hover:bg-primary hover:text-primary-foreground"
                 >
-                  <link.icon className="h-5 w-5 group-hover:scale-115 transition-transform" />
+                  <link.icon
+                    className="h-5 w-5 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6"
+                    aria-hidden="true"
+                  />
                 </a>
               ))}
             </div>
-          </motion.div>
+          </m.div>
 
-          {/* COLUMNA DERECHA: Llamada a la Acción e Impacto */}
-          <motion.div 
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.7, ease: "easeOut", delay: 0.2 }}
-            className="flex flex-col h-full"
+          {/* Right Column: Live Project Mini-Reel + Executive Collaboration CTA */}
+          <m.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_ONCE}
+            transition={{ duration: 0.55, delay: 0.1, ease: EASE_OUT_EXPO }}
+            className="lg:col-span-6 flex"
           >
-            <Card className="flex-1 flex flex-col items-center justify-center text-center p-8 md:p-10 bg-gradient-to-br from-background via-muted/10 to-primary/5 border-primary/10 relative overflow-hidden">
-              
-              {/* Decoración de fondo */}
-              <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-bl-full -mr-10 -mt-10 blur-2xl" />
-              
-              <div className="h-16 w-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-cyan-400 flex items-center justify-center text-white mb-6 shadow-lg shadow-blue-500/30 animate-in zoom-in duration-500">
-                <Send className="h-7 w-7" />
-              </div>
-              
-              <h3 className="text-2xl md:text-3xl font-bold mb-4">
+            <Card className="flex flex-1 flex-col items-center justify-center text-center p-6 sm:p-8 lg:p-9 relative overflow-hidden">
+              {/* Impactful Mini Rapid-Cycling Project Showcase Preview */}
+              <a
+                href="#projects"
+                onMouseEnter={() => setPreviewPaused(true)}
+                onMouseLeave={() => setPreviewPaused(false)}
+                aria-label={
+                  language === "es"
+                    ? `Explorar proyectos: ${activePreview.title.es}`
+                    : `Explore projects: ${activePreview.title.en}`
+                }
+                className="group relative mb-6 w-full max-w-[18.5rem] overflow-hidden rounded-2xl border border-border-strong bg-muted shadow-lg transition-transform duration-300 hover:-translate-y-1 hover:border-primary/60"
+              >
+                {/* Browser-window micro top chrome */}
+                <div className="flex items-center justify-between border-b border-border/80 bg-surface-elevated px-3 py-1.5">
+                  <div className="flex items-center gap-1.5" aria-hidden="true">
+                    <span className="h-2 w-2 rounded-full bg-rose-400/80" />
+                    <span className="h-2 w-2 rounded-full bg-amber-400/80" />
+                    <span className="h-2 w-2 rounded-full bg-emerald-400/80" />
+                  </div>
+                  <span className="inline-flex items-center gap-1 font-mono text-xs font-medium text-muted-foreground">
+                    <Layers className="h-3 w-3 text-primary-text" aria-hidden="true" />
+                    {String(previewIdx + 1).padStart(2, "0")}/{String(projectsData.length).padStart(2, "0")}
+                  </span>
+                </div>
+
+                {/* Rapid-Cycling Project Image Frame */}
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted">
+                  <AnimatePresence mode="wait" initial={false}>
+                    <m.div
+                      key={activePreview.id}
+                      initial={{ opacity: 0, scale: 1.06 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.98 }}
+                      transition={{ duration: 0.36, ease: EASE_OUT_EXPO }}
+                      className="absolute inset-0"
+                    >
+                      <Image
+                        src={activePreview.image}
+                        alt={activePreview.title[language]}
+                        fill
+                        quality={72}
+                        loading="lazy"
+                        sizes="300px"
+                        className="object-cover"
+                      />
+                    </m.div>
+                  </AnimatePresence>
+
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/75 to-transparent"
+                  />
+
+                  <span className="absolute bottom-2 left-2.5 right-2.5 truncate text-left text-xs font-semibold text-white">
+                    {activePreview.title[language]}
+                  </span>
+                </div>
+              </a>
+
+              <h3 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-foreground">
                 {language === "es" ? "¿Listo para colaborar?" : "Ready to collaborate?"}
               </h3>
-              
-              <p className="text-base md:text-lg text-muted-foreground max-w-sm mb-8 leading-relaxed">
-                {language === "es" 
-                  ? "Disponible para nuevos proyectos y oportunidades. Ayudo a construir soluciones únicas, escalables y óptimas."
-                  : "Available for new projects and opportunities. Helping build scalable and modern solutions."}
+
+              <p className="mt-3 max-w-md text-sm sm:text-base text-muted-foreground leading-relaxed">
+                {language === "es"
+                  ? "Disponible para roles de ingeniería, proyectos fullstack y desafíos de datos. Construyamos soluciones escalables, claras y de impacto."
+                  : "Available for software engineering roles, fullstack builds, and data challenges. Let's ship scalable, thoughtful products together."}
               </p>
 
-              {/* Status Badge Animado */}
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/20 mb-10">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
+              {/* Status Badge */}
+              <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-success/30 bg-success-soft px-4 py-1.5 text-xs sm:text-sm font-semibold text-success">
+                <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                  {!reduceMotion && (
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-70" />
+                  )}
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-success" />
                 </span>
-                <span className="font-semibold text-xs md:text-sm">
+                <span>
                   {language === "es" ? "Disponible para trabajar" : "Available for work"}
                 </span>
               </div>
 
-              {/* Stats Rápidos */}
-              <div className="grid grid-cols-2 gap-8 w-full border-t border-border/50 pt-8 mb-8">
-                {stats.slice(0, 2).map((stat, idx) => (
-                  <div key={idx} className="flex flex-col items-center">
-                    <p className="text-2xl md:text-3xl font-bold text-foreground">{stat.value}</p>
-                    <p className="text-xs text-muted-foreground uppercase font-medium mt-1">{stat.label[language]}</p>
+              {/* Animated Numeric Summary */}
+              <div className="mt-7 grid w-full grid-cols-3 gap-3 border-y border-border py-5">
+                {stats.map((stat) => (
+                  <div key={stat.label.en} className="flex flex-col items-center px-1">
+                    <div className="font-mono text-xl sm:text-2xl font-extrabold text-foreground">
+                      <AnimatedCounter
+                        value={stat.numericValue}
+                        prefix={stat.prefix}
+                        suffix={stat.suffix}
+                      />
+                    </div>
+                    <p className="mt-1 text-xs font-medium text-muted-foreground leading-tight">
+                      {stat.label[language]}
+                    </p>
                   </div>
                 ))}
               </div>
 
-              {/* Tecnologías (Badges Pequeños) */}
-              <div className="w-full">
-                <p className="text-xs text-muted-foreground mb-3 font-medium">
-                    {language === "es" ? "Especializado en:" : "Specialized in:"}
+              {/* Core Stack Pills */}
+              <div className="mt-5 w-full">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
+                  {language === "es" ? "Especializado en" : "Specialized in"}
                 </p>
-                <div className="flex flex-wrap justify-center gap-2">
-                    {contactTechs.map((tech) => (
-                        <span key={tech} className="px-2.5 py-1 rounded-md bg-blue-500/5 border border-blue-500/10 text-[10px] md:text-xs font-medium text-blue-600 dark:text-blue-400">
-                            {tech}
-                        </span>
-                    ))}
+                <div className="flex flex-wrap justify-center gap-1.5">
+                  {CONTACT_TECHS.map((tech) => (
+                    <span
+                      key={tech}
+                      className="rounded-lg border border-primary/20 bg-primary-soft px-2.5 py-1 text-xs font-medium text-primary-text"
+                    >
+                      {tech}
+                    </span>
+                  ))}
                 </div>
               </div>
             </Card>
-          </motion.div>
-
+          </m.div>
         </div>
       </div>
     </section>

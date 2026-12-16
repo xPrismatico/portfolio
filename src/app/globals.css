@@ -1,63 +1,444 @@
 @import "tailwindcss";
 
-/* 1. Definimos el Tema y vinculamos variables CSS a clases de Tailwind */
-@theme {
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 1. Standardized Design System Tokens mapped to Tailwind v4 */
+@theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  
+
+  --color-card: var(--surface);
+  --color-card-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-text: var(--primary-text);
   --color-primary-foreground: var(--primary-foreground);
-  
+  --color-primary-soft: var(--primary-soft);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-  
+
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ring: var(--ring);
 
-  /* Fuentes de Next.js */
-  --font-sans: var(--font-montserrat);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+
+  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* 2. Variables de Color (Sistema HSL para poder manipular opacidades) */
+/* 2. Semantic Palette — Light Mode (Architectural Daylight, WCAG AA/AAA calibrated) */
 :root {
-  /* MODO CLARO (Light) */
-  --background: hsl(0 0% 100%);          /* Blanco Puro */
-  --foreground: hsl(222 47% 11%);        /* Azul muy oscuro (Casi negro) */
-  
-  --primary: hsl(221 83% 53%);           /* Azul Vibrante */
-  --primary-foreground: hsl(210 40% 98%); /* Texto blanco sobre botón azul */
-  
-  --muted: hsl(210 40% 96.1%);           /* Gris azulado muy suave */
-  --muted-foreground: hsl(215.4 16.3% 46.9%);
-  
-  --border: hsl(214.3 31.8% 91.4%);
+  --background: #f8fafc;
+  --foreground: #0f172a;
+
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
+
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-text: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --primary-soft: rgba(29, 78, 216, 0.09);
+
+  --accent: #0e7490;
+  --accent-foreground: #ffffff;
+  --accent-soft: rgba(14, 116, 144, 0.1);
+
+  --muted: #eef2f6;
+  --muted-foreground: #475569;
+
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --ring: #1d4ed8;
+
+  --success: #15803d;
+  --success-soft: rgba(21, 128, 61, 0.11);
+  --warning: #b45309;
+  --warning-soft: rgba(180, 83, 9, 0.12);
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+  --shadow-card-hover: 0 4px 12px rgba(15, 23, 42, 0.06), 0 16px 32px -12px rgba(29, 78, 216, 0.16);
+  --grid-line: rgba(15, 23, 42, 0.045);
 }
 
-/* MODO OSCURO (Dark) - Se activa cuando la clase .dark está presente en el HTML */
+/* 3. Semantic Palette — Dark Mode (Midnight Precision, WCAG AA+ calibrated) */
 .dark {
-  --background: hsl(222 47% 11%);        /* TU COLOR: Azul Profundo (Navy) */
-  --foreground: hsl(210 40% 98%);        /* Blanco suave */
-  
-  --primary: hsl(217 91% 60%);           /* TU COLOR: Azul Eléctrico */
-  --primary-foreground: hsl(222 47% 11%);
-  
-  --muted: hsl(217.2 32.6% 17.5%);       /* Azul oscuro desaturado */
-  --muted-foreground: hsl(215 20.2% 65.1%);
-  
-  --border: hsl(217.2 32.6% 17.5%);
+  --background: #090e1a;
+  --foreground: #f1f5f9;
+
+  --surface: #11192b;
+  --surface-elevated: #17223a;
+
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-text: #60a5fa;
+  --primary-foreground: #ffffff;
+  --primary-soft: rgba(59, 130, 246, 0.14);
+
+  --accent: #22d3ee;
+  --accent-foreground: #090e1a;
+  --accent-soft: rgba(34, 211, 238, 0.12);
+
+  --muted: #162033;
+  --muted-foreground: #94a3b8;
+
+  --border: #1e2d48;
+  --border-strong: #334669;
+  --ring: #60a5fa;
+
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, 0.14);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.14);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px -12px rgba(0, 0, 0, 0.55);
+  --shadow-card-hover: 0 6px 16px rgba(0, 0, 0, 0.45), 0 18px 36px -12px rgba(37, 99, 235, 0.28);
+  --grid-line: rgba(148, 163, 184, 0.06);
 }
 
-/* 3. Estilos Base */
-body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  /* Transición suave al cambiar de tema */
-  transition-property: background-color, color, border-color;
-  transition-duration: 300ms;
+/* 4. WCAG AAA High-Contrast Modes */
+html[data-contrast="high"] {
+  --background: #ffffff;
+  --foreground: #000000;
+  --surface: #ffffff;
+  --surface-elevated: #f8fafc;
+  --primary: #0033b3;
+  --primary-hover: #002280;
+  --primary-text: #0033b3;
+  --primary-foreground: #ffffff;
+  --primary-soft: rgba(0, 51, 179, 0.14);
+  --accent: #005b66;
+  --muted: #e5e7eb;
+  --muted-foreground: #111827;
+  --border: #111827;
+  --border-strong: #000000;
+  --ring: #000000;
+  --success: #005c29;
+  --warning: #7c2d12;
 }
 
+html.dark[data-contrast="high"] {
+  --background: #000000;
+  --foreground: #ffffff;
+  --surface: #0a0f1c;
+  --surface-elevated: #111827;
+  --primary: #1d4ed8;
+  --primary-hover: #2563eb;
+  --primary-text: #93c5fd;
+  --primary-foreground: #ffffff;
+  --primary-soft: rgba(147, 197, 253, 0.22);
+  --accent: #67e8f9;
+  --muted: #111827;
+  --muted-foreground: #e2e8f0;
+  --border: #93c5fd;
+  --border-strong: #ffffff;
+  --ring: #ffffff;
+  --success: #86efac;
+  --warning: #fde047;
+}
+
+/* 5. Accessibility Text Scale (scales every rem token proportionally) */
+html[data-text-scale="normal"] {
+  font-size: 16px;
+}
+
+html[data-text-scale="large"] {
+  font-size: 18px;
+}
+
+html[data-text-scale="xlarge"] {
+  font-size: 20px;
+}
+
+/* 6. Color Vision Deficiency (Daltonism) Filters — applied safely to visual targets so fixed chrome never breaks on iOS Safari */
+html[data-color-vision="protanopia"] .color-vision-target {
+  filter: url(#cvd-protanopia);
+}
+
+html[data-color-vision="deuteranopia"] .color-vision-target {
+  filter: url(#cvd-deuteranopia);
+}
+
+html[data-color-vision="tritanopia"] .color-vision-target {
+  filter: url(#cvd-tritanopia);
+}
+
+html[data-color-vision="achromatopsia"] .color-vision-target {
+  filter: grayscale(100%);
+}
+
+/* 7. Reduced Motion Support (System + In-App Toggle) */
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-reduced-motion="false"]) * {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 8. Base Layer & Mobile Ergonomics */
 @layer base {
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: 4.75rem;
   }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  /* High-visibility keyboard focus ring per WCAG 2.4.7 */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* 9. Reusable Engineering Visual Utilities */
+.bg-architectural-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.surface-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+}
+
+.surface-card-interactive {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease,
+    box-shadow 240ms ease,
+    background-color 240ms ease;
+}
+
+.surface-card-interactive:hover {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  box-shadow: var(--shadow-card-hover);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle shimmer for loading media */
+@keyframes surface-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--muted) 25%,
+    var(--surface-elevated) 50%,
+    var(--muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: surface-shimmer 1.6s ease-in-out infinite;
+}
+
+/* Continuous, smooth left-to-right metallic silver sheen (zero stalling or clipping) */
+@keyframes metallic-sheen {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.text-metallic-sheen {
+  background-image: linear-gradient(
+    105deg,
+    var(--foreground) 0%,
+    var(--foreground) 40%,
+    #93c5fd 46%,
+    #ffffff 50%,
+    #93c5fd 54%,
+    var(--foreground) 60%,
+    var(--foreground) 100%
+  );
+  background-size: 320% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: metallic-sheen 3.4s linear infinite;
+}
+
+/* Light mode sheen tuning over deep slate ink */
+:root:not(.dark) .text-metallic-sheen {
+  background-image: linear-gradient(
+    105deg,
+    #0f172a 0%,
+    #0f172a 40%,
+    #2563eb 46%,
+    #cbd5e1 50%,
+    #2563eb 54%,
+    #0f172a 60%,
+    #0f172a 100%
+  );
+}
+
+/* Smooth continuous floating arrows & badges (GPU transform-only) */
+@keyframes float-arrow {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+.animate-float-arrow {
+  animation: float-arrow 1.9s ease-in-out infinite;
+}
+
+@keyframes float-badge {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-badge {
+  animation: float-badge 4.2s ease-in-out infinite;
+}
+
+.animate-float-badge-delayed {
+  animation: float-badge 4.6s ease-in-out 1.4s infinite;
+}
+
+@keyframes orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-orbit-slow {
+  animation: orbit-spin 26s linear infinite;
+}
+
+.animate-orbit-reverse {
+  animation: orbit-spin 18s linear infinite reverse;
+}
+
+/* Liquid water wave fill for PageIntro */
+@keyframes liquid-wave-x {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-600px);
+  }
+}
+
+@keyframes liquid-wave-x-reverse {
+  0% {
+    transform: translateX(-600px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.animate-liquid-wave {
+  animation: liquid-wave-x 2.1s linear infinite;
+}
+
+.animate-liquid-wave-back {
+  animation: liquid-wave-x-reverse 2.8s linear infinite;
+}
+
+/* Tactile button icon micro-animations */
+@keyframes download-lift {
+  0% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(3px);
+  }
+  75% {
+    transform: translateY(-2.5px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.group:hover .icon-download-arrow,
+.group:active .icon-download-arrow {
+  animation: download-lift 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Smooth decoupled project card elevation (zero collision with Motion wrappers) */
+.project-card-surface {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 320ms ease,
+    box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 300ms ease;
+  will-change: transform;
+}
+
+.project-card-surface:hover {
+  transform: translateY(-8px);
+  border-color: color-mix(in srgb, var(--primary) 52%, var(--border));
+  box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.14),
+    0 20px 44px -16px color-mix(in srgb, var(--primary) 28%, transparent);
+}
+
+.dark .project-card-surface:hover {
+  box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.6),
+    0 22px 48px -16px rgba(37, 99, 235, 0.34);
+}
+
+/* Safe area padding for iPhone notch / home indicator */
+.pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }

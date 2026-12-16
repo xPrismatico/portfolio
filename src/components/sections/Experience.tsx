@@ -1,239 +1,491 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect, useState, useCallback } from "react";
+import Image from "next/image";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useAccessibility } from "@/contexts/AccessibilityContext";
 import { highlightsData } from "@/data/profile";
 import SectionTitle from "@/components/ui/SectionTitle";
-import { 
-  Calendar, 
-  ChevronRight, 
-  Train, 
-  Code2, 
-  HeartHandshake, 
-  Trophy, 
-  Pickaxe, 
+import {
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+  Train,
+  Code2,
+  HeartHandshake,
+  Trophy,
+  Pickaxe,
   Cpu,
-  Star 
+  Star,
 } from "lucide-react";
 import { cn } from "@/libs/utils";
+import type { Highlight } from "@/interfaces";
 
-const getIconComponent = (iconType: string) => {
+const getIconComponent = (iconType: Highlight["iconType"]) => {
   switch (iconType) {
-    case "train": return Train;
-    case "code": return Code2;
-    case "heart": return HeartHandshake;
-    case "trophy": return Trophy;
-    case "pickaxe": return Pickaxe;
-    case "cpu": return Cpu;
-    default: return Star;
+    case "train":
+      return Train;
+    case "code":
+      return Code2;
+    case "heart":
+      return HeartHandshake;
+    case "trophy":
+      return Trophy;
+    case "pickaxe":
+      return Pickaxe;
+    case "cpu":
+      return Cpu;
+    default:
+      return Star;
   }
 };
 
-export default function Experience() {
-  const { language } = useLanguage();
-  const containerRef = useRef<HTMLDivElement>(null);
-  
-  // Duplicamos los datos para crear el efecto de "bucle infinito" sin cortes
-  const infiniteData = [...highlightsData, ...highlightsData, ...highlightsData];
-  
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+const TOTAL_ITEMS = highlightsData.length;
+// 3 contiguous sets without artificial spacers = pixel-exact bidirectional infinite wrap
+const INFINITE_DATA = [...highlightsData, ...highlightsData, ...highlightsData];
 
-  // Lógica de Movimiento Continuo (Marquee) y Detección de Tarjeta Central
+export default function Experience() {
+  const { language, t } = useLanguage();
+  const { reduceMotion, textScale } = useAccessibility();
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const activeIndexRef = useRef(0);
+  const metricsRef = useRef({
+    setWidth: 0,
+    stride: 0,
+    firstCenter: 0,
+    ready: false,
+  });
+
+  const [activeLogicalIndex, setActiveLogicalIndex] = useState(0);
+  const [userPaused, setUserPaused] = useState(false);
+
+  const isHoveringRef = useRef(false);
+  const isTouchingRef = useRef(false);
+  const manualCooldownUntilRef = useRef(0);
+  const subPixelCarryRef = useRef(0);
+  const isWrappingRef = useRef(false);
+
+  const isAutoplayActive = !userPaused && !reduceMotion;
+
+  const measureAndPosition = useCallback((recenter: boolean) => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const firstCard = container.querySelector<HTMLElement>('[data-slot="0"]');
+    const secondCard = container.querySelector<HTMLElement>('[data-slot="1"]');
+    const set2FirstCard = container.querySelector<HTMLElement>(`[data-slot="${TOTAL_ITEMS}"]`);
+
+    if (!firstCard || !secondCard || !set2FirstCard) return;
+
+    const stride = secondCard.offsetLeft - firstCard.offsetLeft;
+    const setWidth = set2FirstCard.offsetLeft - firstCard.offsetLeft;
+    const firstCenter = firstCard.offsetLeft + firstCard.offsetWidth / 2;
+
+    if (stride <= 0 || setWidth <= 0) return;
+
+    metricsRef.current = {
+      setWidth,
+      stride,
+      firstCenter,
+      ready: true,
+    };
+
+    if (recenter) {
+      const targetSlot = TOTAL_ITEMS + activeIndexRef.current;
+      const targetCard =
+        container.querySelector<HTMLElement>(`[data-slot="${targetSlot}"]`) ?? set2FirstCard;
+      const targetLeft =
+        targetCard.offsetLeft - (container.clientWidth - targetCard.offsetWidth) / 2;
+      container.scrollLeft = Math.max(0, targetLeft);
+    }
+  }, []);
+
+  const syncActiveAndWrap = useCallback(() => {
+    const container = containerRef.current;
+    const { setWidth, stride, firstCenter, ready } = metricsRef.current;
+    if (!container || !ready || isWrappingRef.current) return;
+
+    // Seamless infinite wrap at BOTH ends (backwards and forwards)
+    const minSafe = setWidth * 0.45;
+    const maxSafe = setWidth * 1.55;
+
+    if (container.scrollLeft < minSafe) {
+      isWrappingRef.current = true;
+      container.scrollLeft += setWidth;
+      isWrappingRef.current = false;
+    } else if (container.scrollLeft > maxSafe) {
+      isWrappingRef.current = true;
+      container.scrollLeft -= setWidth;
+      isWrappingRef.current = false;
+    }
+
+    // O(1) active card detection — zero DOM reflow loops!
+    const viewportCenter = container.scrollLeft + container.clientWidth / 2;
+    const rawSlot = Math.round((viewportCenter - firstCenter) / stride);
+    const normalized = ((rawSlot % TOTAL_ITEMS) + TOTAL_ITEMS) % TOTAL_ITEMS;
+    activeIndexRef.current = normalized;
+    setActiveLogicalIndex((prev) => (prev === normalized ? prev : normalized));
+  }, []);
+
+  // Re-measure and recenter active card whenever accessibility text scale changes
+  useEffect(() => {
+    const rafId = requestAnimationFrame(() => {
+      measureAndPosition(true);
+      syncActiveAndWrap();
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [textScale, measureAndPosition, syncActiveAndWrap]);
+
+  // Initial measurement + ResizeObserver for responsive / text-scale changes
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    let animationId: number;
-    let lastScrollLeft = container.scrollLeft;
+    measureAndPosition(true);
+    syncActiveAndWrap();
 
-    const loop = () => {
-      // 1. Movimiento continuo si no está pausado
-      if (!isPaused) {
-        container.scrollLeft += 0.8; // Velocidad del movimiento (ajusta este número si lo quieres más rápido o lento)
-        
-        // Efecto infinito: Si scrolleamos 1/3 del contenedor (la longitud original de los datos),
-        // reiniciamos el scroll a 0 silenciosamente. El usuario no lo notará por los datos duplicados.
-        if (container.scrollLeft >= container.scrollWidth / 3) {
-          container.scrollLeft = 0;
+    const resizeObserver = new ResizeObserver(() => {
+      measureAndPosition(false);
+      syncActiveAndWrap();
+    });
+    resizeObserver.observe(container);
+
+    const onScroll = () => syncActiveAndWrap();
+    container.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => {
+      resizeObserver.disconnect();
+      container.removeEventListener("scroll", onScroll);
+    };
+  }, [measureAndPosition, syncActiveAndWrap]);
+
+  // Delta-time normalized marquee loop (consistent speed across 60Hz, 90Hz, and 120Hz ProMotion iPhones)
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !isAutoplayActive) return;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+    const SPEED_PX_PER_SEC = 42;
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      const isBlocked =
+        isHoveringRef.current ||
+        isTouchingRef.current ||
+        now < manualCooldownUntilRef.current ||
+        !metricsRef.current.ready;
+
+      if (!isBlocked) {
+        subPixelCarryRef.current += SPEED_PX_PER_SEC * dt;
+        const wholePx = Math.trunc(subPixelCarryRef.current);
+        if (wholePx !== 0) {
+          container.scrollLeft += wholePx;
+          subPixelCarryRef.current -= wholePx;
         }
       }
 
-      // 2. Detección de la tarjeta en el centro (solo calculamos si el scroll realmente se movió)
-      if (container.scrollLeft !== lastScrollLeft) {
-        lastScrollLeft = container.scrollLeft;
-        const centerPosition = container.scrollLeft + container.clientWidth / 2;
-        
-        let closestIndex = 0;
-        let minDistance = Infinity;
-
-        Array.from(container.children).forEach((child) => {
-          const indexAttr = child.getAttribute("data-index");
-          if (indexAttr === null) return;
-          
-          const childElement = child as HTMLElement;
-          const childCenter = childElement.offsetLeft + childElement.clientWidth / 2;
-          const distance = Math.abs(childCenter - centerPosition);
-
-          if (distance < minDistance) {
-            minDistance = distance;
-            closestIndex = Number(indexAttr);
-          }
-        });
-
-        if (closestIndex !== activeIndex) {
-          setActiveIndex(closestIndex);
-        }
-      }
-
-      animationId = requestAnimationFrame(loop);
+      rafId = requestAnimationFrame(tick);
     };
 
-    animationId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animationId);
-  }, [isPaused, activeIndex]);
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [isAutoplayActive]);
 
-  // Función para mover el scroll directo a una tarjeta al hacer clic
-  const scrollToCard = (index: number) => {
-    if (!containerRef.current) return;
+  const scrollToSlot = useCallback((slotIndex: number) => {
     const container = containerRef.current;
-    const targetChild = container.querySelector(`[data-index="${index}"]`) as HTMLElement;
-    
-    if (targetChild) {
-      const scrollTarget = targetChild.offsetLeft - container.clientWidth / 2 + targetChild.clientWidth / 2;
-      // Desactivamos el smooth global de CSS en este container, así que lo hacemos con JS behavior
-      container.scrollTo({ left: scrollTarget, behavior: 'smooth' });
-    }
+    if (!container) return;
+    const card = container.querySelector<HTMLElement>(`[data-slot="${slotIndex}"]`);
+    if (!card) return;
+
+    manualCooldownUntilRef.current = performance.now() + 1400;
+    const targetLeft = card.offsetLeft - (container.clientWidth - card.offsetWidth) / 2;
+    container.scrollTo({ left: targetLeft, behavior: "smooth" });
+  }, []);
+
+  const getCurrentNearestSlot = useCallback(() => {
+    const container = containerRef.current;
+    const { stride, firstCenter, ready } = metricsRef.current;
+    if (!container || !ready) return TOTAL_ITEMS + activeIndexRef.current;
+    const viewportCenter = container.scrollLeft + container.clientWidth / 2;
+    const rawSlot = Math.round((viewportCenter - firstCenter) / stride);
+    return Math.min(Math.max(rawSlot, 1), INFINITE_DATA.length - 2);
+  }, []);
+
+  const stepBy = useCallback(
+    (direction: -1 | 1) => {
+      const nearestSlot = getCurrentNearestSlot();
+      const targetSlot = Math.min(
+        Math.max(nearestSlot + direction, 0),
+        INFINITE_DATA.length - 1
+      );
+      scrollToSlot(targetSlot);
+    },
+    [getCurrentNearestSlot, scrollToSlot]
+  );
+
+  const handleTogglePause = useCallback(() => {
+    setUserPaused((prev) => {
+      const nextPaused = !prev;
+      if (nextPaused) {
+        const nearestSlot = getCurrentNearestSlot();
+        scrollToSlot(nearestSlot);
+      }
+      return nextPaused;
+    });
+  }, [getCurrentNearestSlot, scrollToSlot]);
+
+  const jumpToLogicalIndex = useCallback(
+    (logicalIndex: number) => {
+      // Jump to middle set for seamless navigation in both directions
+      scrollToSlot(TOTAL_ITEMS + logicalIndex);
+    },
+    [scrollToSlot]
+  );
+
+  const getTypeLabel = (type: Highlight["type"]) => {
+    const map: Record<Highlight["type"], { es: string; en: string }> = {
+      work: { es: "Trabajo", en: "Work" },
+      hackathon: { es: "Hackathon", en: "Hackathon" },
+      volunteer: { es: "Voluntariado", en: "Volunteer" },
+      award: { es: "Premio", en: "Award" },
+      program: { es: "Programa", en: "Program" },
+    };
+    return map[type][language];
   };
 
   return (
-    <section id="experience" className="py-24 relative overflow-hidden bg-background">
-      {/* Decoración de fondo suave */}
-      <div className="absolute top-1/2 left-0 w-full h-px bg-gradient-to-r from-transparent via-blue-500/20 to-transparent -z-10" />
-
-      <div className="container mx-auto px-4 md:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-        >
+    <section id="experience" className="relative py-16 sm:py-20 lg:py-24 overflow-x-clip">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <SectionTitle
-            title={language === "es" ? "Experiencias y Destacados" : "Experience & Highlights"}
-            subtitle={language === "es" ? "Iniciativas, competencias y roles activos" : "Initiatives, competitions, and active roles"}
+            index={t.sections.experience.index}
+            title={t.sections.experience.title}
+            subtitle={t.sections.experience.subtitle}
+            className="mb-0"
           />
-        </motion.div>
 
-        <motion.div 
-          initial={{ opacity: 0, x: 20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
-          className="mt-8 mb-6 flex items-center justify-end text-sm text-blue-400/80 animate-pulse pr-2 md:pr-4"
-        >
-            <span>{language === "es" ? "Presiona una tarjeta para explorar" : "Swipe or click to explore"}</span>
-            <ChevronRight className="h-4 w-4 ml-1" />
-        </motion.div>
+          {/* Ergonomic Carousel Controls */}
+          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5">
+            <span className="font-mono text-xs font-semibold text-muted-foreground bg-muted px-3 py-1.5 rounded-lg border border-border tabular-nums">
+              {String(activeLogicalIndex + 1).padStart(2, "0")} /{" "}
+              {String(TOTAL_ITEMS).padStart(2, "0")}
+            </span>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => stepBy(-1)}
+                aria-label={t.sections.experience.prev}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-foreground hover:border-primary/50 hover:bg-primary-soft hover:text-primary-text transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+              </button>
+
+              {!reduceMotion && (
+                <button
+                  type="button"
+                  onClick={handleTogglePause}
+                  aria-label={
+                    userPaused ? t.sections.experience.play : t.sections.experience.pause
+                  }
+                  title={userPaused ? t.sections.experience.play : t.sections.experience.pause}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-foreground hover:border-primary/50 hover:bg-primary-soft hover:text-primary-text transition-colors cursor-pointer"
+                >
+                  {userPaused ? (
+                    <Play className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Pause className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => stepBy(1)}
+                aria-label={t.sections.experience.next}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-foreground hover:border-primary/50 hover:bg-primary-soft hover:text-primary-text transition-colors cursor-pointer"
+              >
+                <ChevronRight className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <p className="mt-4 text-xs sm:text-sm text-muted-foreground">
+          {t.sections.experience.hint}
+        </p>
       </div>
 
-      {/* 
-        CONTENEDOR DEL CARRUSEL CONTINUO
-        Animamos su entrada general, pero dejamos el div interno normal para no romper la matemática del scroll.
-      */}
-      <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-50px" }}
-        transition={{ duration: 0.8, ease: "easeOut", delay: 0.3 }}
-      >
+      {/* Seamless Infinite Carousel Track */}
+      <div className="relative mt-6">
+        {/* Soft edge fades on desktop */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none hidden md:block absolute inset-y-0 left-0 z-10 w-16 lg:w-24 bg-gradient-to-r from-background to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none hidden md:block absolute inset-y-0 right-0 z-10 w-16 lg:w-24 bg-gradient-to-l from-background to-transparent"
+        />
+
         <div
           ref={containerRef}
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-        onTouchStart={() => setIsPaused(true)}
-        onTouchEnd={() => setIsPaused(false)}
-        className="flex overflow-x-auto gap-4 md:gap-6 pb-16 pt-8 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] w-full cursor-grab active:cursor-grabbing"
-      >
-        {/* Espaciador Izquierdo */}
-        <div className="shrink-0 w-[7.5vw] md:w-[calc(50vw-225px)]" aria-hidden="true" />
+          role="region"
+          aria-roledescription="carousel"
+          aria-label={t.sections.experience.title}
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowLeft") {
+              e.preventDefault();
+              stepBy(-1);
+            } else if (e.key === "ArrowRight") {
+              e.preventDefault();
+              stepBy(1);
+            }
+          }}
+          onMouseEnter={() => {
+            isHoveringRef.current = true;
+          }}
+          onMouseLeave={() => {
+            isHoveringRef.current = false;
+          }}
+          onFocus={() => {
+            isHoveringRef.current = true;
+          }}
+          onBlur={() => {
+            isHoveringRef.current = false;
+          }}
+          onTouchStart={() => {
+            isTouchingRef.current = true;
+          }}
+          onTouchEnd={() => {
+            isTouchingRef.current = false;
+            manualCooldownUntilRef.current = performance.now() + 1400;
+          }}
+          className="flex items-stretch gap-4 sm:gap-5 overflow-x-auto px-4 py-6 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden cursor-grab active:cursor-grabbing"
+        >
+          {INFINITE_DATA.map((item, slotIndex) => {
+            const Icon = getIconComponent(item.iconType);
+            const logicalIndex = slotIndex % TOTAL_ITEMS;
+            const isActive = activeLogicalIndex === logicalIndex;
+            const isMiddleSet = slotIndex >= TOTAL_ITEMS && slotIndex < TOTAL_ITEMS * 2;
 
-        {infiniteData.map((item, index) => {
-          const Icon = getIconComponent(item.iconType);
-          const isActive = activeIndex === index;
-          // Generamos un key único real combinando ID e index del bucle
-          const uniqueKey = `${item.id}-${index}`; 
-
-          return (
-            <div
-              key={uniqueKey}
-              data-index={index}
-              onClick={() => scrollToCard(index)}
-              className="shrink-0 w-[85vw] md:w-[450px] relative transition-transform duration-300 active:scale-[0.98] cursor-pointer"
-            >
-              {/* TARJETA ANIMADA */}
-              <div 
-                className={cn(
-                  "h-[520px] md:h-[550px] flex flex-col rounded-3xl bg-card/80 border transition-all duration-700 ease-out overflow-hidden group",
-                  isActive 
-                    ? "scale-100 md:scale-[1.08] opacity-100 shadow-2xl shadow-blue-900/20 border-blue-500/50 z-20" 
-                    : "scale-95 md:scale-90 opacity-40 blur-[1px] hover:opacity-70 hover:blur-none border-blue-900/20 z-0 shadow-sm"
-                )}
+            return (
+              <article
+                key={`${item.id}-${slotIndex}`}
+                data-slot={slotIndex}
+                aria-hidden={!isMiddleSet}
+                onClick={() => scrollToSlot(slotIndex)}
+                className="shrink-0 w-[84vw] max-w-[26rem] sm:w-[25rem] md:w-[27rem] flex cursor-pointer"
               >
-                {/* --- SECCIÓN SUPERIOR: IMAGEN --- */}
-                <div className="relative h-48 md:h-52 w-full overflow-hidden shrink-0 bg-muted/50">
-                  <img 
-                    src={item.image} 
-                    alt={item.title[language]} 
-                    className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 group-active:scale-110"
-                  />
-                  {/* Gradiente oscuro para fusionar la imagen con el texto */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-card via-card/40 to-transparent" />
-                  
-                  {/* Etiqueta del tipo flotante */}
-                  <div className="absolute top-4 left-4 bg-background/90 backdrop-blur-md border border-border/50 px-3 py-1.5 rounded-full flex items-center gap-2 shadow-lg">
-                      <Icon className={cn("h-4 w-4", isActive ? "text-blue-500" : "text-muted-foreground")} />
-                      <span className={cn("text-xs font-bold uppercase", isActive ? "text-foreground" : "text-muted-foreground")}>
-                        {item.type === 'work' && (language === 'es' ? 'Trabajo' : 'Work')}
-                        {item.type === 'hackathon' && 'Hackathon'}
-                        {item.type === 'volunteer' && (language === 'es' ? 'Voluntariado' : 'Volunteer')}
-                        {item.type === 'award' && (language === 'es' ? 'Premio' : 'Award')}
-                        {item.type === 'program' && (language === 'es' ? 'Programa' : 'Program')}
-                      </span>
+                <div
+                  className={cn(
+                    "flex w-full min-h-[29.5rem] flex-col overflow-hidden rounded-2xl border bg-surface transition-[transform,opacity,border-color,box-shadow] duration-300 ease-out group",
+                    isActive
+                      ? "scale-100 opacity-100 border-primary/50 shadow-xl ring-1 ring-primary/15"
+                      : "scale-[0.96] opacity-65 hover:opacity-90 border-border shadow-sm"
+                  )}
+                >
+                  {/* Card Media */}
+                  <div className="relative h-48 sm:h-52 w-full shrink-0 overflow-hidden bg-muted">
+                    <Image
+                      src={item.image}
+                      alt={item.title[language]}
+                      fill
+                      quality={78}
+                      loading="lazy"
+                      sizes="(max-width: 640px) 84vw, 430px"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent"
+                    />
+
+                    {/* Type Badge */}
+                    <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-slate-950/75 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+                      <Icon className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+                      <span>{getTypeLabel(item.type)}</span>
+                    </div>
+
+                    {/* Period Badge */}
+                    <div className="absolute bottom-3 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-slate-950/75 px-2.5 py-1 font-mono text-xs font-medium text-slate-100 backdrop-blur-sm">
+                      <Calendar className="h-3 w-3 text-sky-300" aria-hidden="true" />
+                      <span>{item.period}</span>
+                    </div>
+                  </div>
+
+                  {/* Card Body (Flexible height so 125% accessibility scale never clips!) */}
+                  <div className="flex flex-1 flex-col p-5 sm:p-6">
+                    <h3
+                      className={cn(
+                        "text-lg sm:text-xl font-bold leading-snug transition-colors",
+                        isActive ? "text-primary-text" : "text-foreground group-hover:text-primary-text"
+                      )}
+                    >
+                      {item.title[language]}
+                    </h3>
+
+                    <p className="mt-1 text-sm font-semibold text-foreground/80">
+                      {item.role[language]}
+                    </p>
+
+                    <p className="mt-3 text-sm text-muted-foreground leading-relaxed flex-1">
+                      {item.description[language]}
+                    </p>
+
+                    {/* Hard & Soft Skill Tags expressed in this experience */}
+                    {item.tags.length > 0 && (
+                      <div className="mt-4 pt-3.5 border-t border-border/80 flex flex-wrap gap-1.5">
+                        {item.tags.map((tag) => (
+                          <span
+                            key={tag.en}
+                            className="inline-flex items-center rounded-md border border-primary/20 bg-primary-soft px-2.5 py-1 text-xs font-medium text-primary-text"
+                          >
+                            {tag[language]}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
 
-                {/* --- SECCIÓN INFERIOR: CONTENIDO --- */}
-                <div className="flex-1 flex flex-col p-6 md:p-8 relative z-10 bg-card">
-                  <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground mb-4 w-fit bg-blue-950/30 border border-blue-900/30 px-3 py-1.5 rounded-full">
-                    <Calendar className="h-3.5 w-3.5" />
-                    <span>{item.period}</span>
-                  </div>
-
-                  <h3 className={cn(
-                    "text-xl font-bold mb-1 line-clamp-2 transition-colors group-hover:text-blue-400 group-active:text-blue-400",
-                    isActive ? "text-blue-400" : "text-foreground"
-                  )}>
-                    {item.title[language]}
-                  </h3>
-                  <h4 className="text-sm font-semibold text-blue-500 mb-4 line-clamp-1">
-                    {item.role[language]}
-                  </h4>
-
-                  <p className="text-sm text-muted-foreground/90 leading-relaxed flex-1 overflow-hidden line-clamp-4">
-                    {item.description[language]}
-                  </p>
-                </div>
-
-              </div>
-            </div>
+      {/* Interactive Progress Dots */}
+      <div className="mx-auto mt-3 flex max-w-7xl items-center justify-center gap-1.5 px-4">
+        {highlightsData.map((item, idx) => {
+          const isCurrent = activeLogicalIndex === idx;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => jumpToLogicalIndex(idx)}
+              aria-label={`${idx + 1}: ${item.title[language]}`}
+              aria-current={isCurrent ? "true" : undefined}
+              className="flex h-7 items-center justify-center px-0.5 cursor-pointer"
+            >
+              <span
+                className={cn(
+                  "block h-2 rounded-full transition-all duration-300",
+                  isCurrent
+                    ? "w-7 bg-primary"
+                    : "w-2 bg-border-strong hover:bg-primary/60"
+                )}
+              />
+            </button>
           );
         })}
-
-        {/* Espaciador Derecho */}
-        <div className="shrink-0 w-[7.5vw] md:w-[calc(50vw-225px)]" aria-hidden="true" />
-        </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

@@ -1,8 +1,14 @@
 // src/interfaces/index.ts
 
-import { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
-// Interfaz para Momentos Destacados (Hackatones, Voluntariados, Premios)
+export interface LocalizedText {
+  es: string;
+  en: string;
+}
+
+export type HighlightType = "hackathon" | "volunteer" | "award" | "program" | "work";
+
 export interface Highlight {
   id: string;
   title: LocalizedText;
@@ -10,80 +16,97 @@ export interface Highlight {
   period: string;
   description: LocalizedText;
   image: string;
-  type: "hackathon" | "volunteer" | "award" | "program" | "work";
-  iconType: string;
+  type: HighlightType;
+  iconType: "train" | "code" | "heart" | "trophy" | "pickaxe" | "cpu" | "star";
+  tags: LocalizedText[];
 }
 
-// Para textos que cambian entre Español e Inglés
-export interface LocalizedText {
-  es: string;
-  en: string;
-}
-
-// Interfaz para enlaces sociales (GitHub, LinkedIn, Email)
 export interface SocialLink {
   name: string;
   url: string;
-  icon: LucideIcon; // Usaremos iconos de Lucide
-}
-
-// Interfaz para las estadísticas (ej: "+15 Proyectos")
-export interface Stat {
-  value: string;
-  label: LocalizedText;
   icon: LucideIcon;
 }
 
-// Interfaz para Habilidades (Skills)
-// Usaremos "categorías" para agruparlas mejor (Frontend, Backend, Herramientas)
+export interface Stat {
+  value: string;
+  numericValue: number;
+  prefix?: string;
+  suffix?: string;
+  label: LocalizedText;
+  caption?: LocalizedText;
+  icon: LucideIcon;
+}
+
 export interface Skill {
   name: LocalizedText;
-  icon?: LucideIcon; 
-  color?: string; // Color hexadecimal para efectos hover (opcional)
+  icon: LucideIcon;
+  color: string;
+  darkColor?: string;
 }
 
 export interface SkillCategory {
-  id: string;
+  id: "frontend" | "backend" | "databases" | "tools" | "core" | "soft";
   title: LocalizedText;
+  summary: LocalizedText;
   skills: Skill[];
 }
 
-// Interfaz para Proyectos
+export interface ProjectAction {
+  label: LocalizedText;
+  url: string;
+  icon: LucideIcon;
+  primary?: boolean;
+}
+
 export interface Project {
   id: string;
   title: LocalizedText;
   description: LocalizedText;
   synopsis?: LocalizedText;
-  image: string; // Ruta en /public (ej: "/projects/ecommerce.jpg")
-  tags: string[]; // Tecnologías usadas (React, NextJS, .NET)
+  image: string;
+  tags: string[];
   actions: ProjectAction[];
-  featured?: boolean; // Si es true, sale más grande o primero
+  featured?: boolean;
 }
 
-// Nueva interfaz para los botones flexibles
-export interface ProjectAction {
-  label: LocalizedText; // Ej: { es: "Jugar Demo", en: "Play Demo" }
-  url: string;
-  icon: LucideIcon; // El icono que quieras (Github, Gamepad, Globe, etc.)
-}
-
-// Interfaz para Experiencia y Educación
 export interface Experience {
   id: string;
   role: LocalizedText;
-  company: string; // O institución educativa
-  period: string; // Ej: "2021 - Presente"
+  company: string;
+  period: string;
   description: LocalizedText;
-  type: "work" | "education"; 
+  type: "work" | "education";
 }
+
+export type CertificationType = "certification" | "course" | "education" | "program" | "work";
 
 export interface Certification {
   id: string;
   title: LocalizedText;
   issuer: string;
-  date: string; 
+  date: string;
   description: LocalizedText;
-  image?: string; // Por si quisieras logos, aunque usaremos iconos por defecto
-  link?: string; // Para el icono de "external link"
-  type: "certification" | "course" | "education" | "program" | "work"; // Para el texto del badge pequeño
+  image?: string;
+  link?: string;
+  type: CertificationType;
 }
+
+export interface AboutPhoto {
+  src: string;
+  badge: LocalizedText;
+  caption: LocalizedText;
+  alt: LocalizedText;
+}
+
+export interface TeachingItem {
+  id: string;
+  course: LocalizedText;
+  detail?: LocalizedText;
+  period: string;
+  iconType: "gamepad" | "code" | "database" | "network" | "layers" | "workflow" | "smartphone" | "rocket";
+  isCurrent?: boolean;
+}
+
+export type TextScale = "normal" | "large" | "xlarge";
+export type ColorBlindMode = "none" | "protanopia" | "deuteranopia" | "tritanopia" | "achromatopsia";
+export type ContrastMode = "normal" | "high";

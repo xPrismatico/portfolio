@@ -2,34 +2,53 @@
 
 import { useState, useEffect } from "react";
 
-export const useScrollSpy = (ids: string[], offset: number = 100) => {
+export const useScrollSpy = (ids: string[]) => {
   const [activeId, setActiveId] = useState<string>("");
+  const key = ids.join(",");
 
   useEffect(() => {
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + offset;
+    if (typeof window === "undefined") return;
+    const sectionIds = key ? key.split(",") : [];
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
 
-      // Buscamos qué sección está cubriendo la posición actual del scroll
-      for (const id of ids) {
-        const element = document.getElementById(id);
-        if (element) {
-          const top = element.offsetTop;
-          const height = element.offsetHeight;
+    if (elements.length === 0) return;
 
-          if (scrollPosition >= top && scrollPosition < top + height) {
-            setActiveId(id);
-            break; 
+    const visibleRatios = new Map<string, number>();
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          visibleRatios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
+        }
+
+        let bestId = "";
+        let bestRatio = 0;
+        for (const id of sectionIds) {
+          const ratio = visibleRatios.get(id) ?? 0;
+          if (ratio > bestRatio) {
+            bestRatio = ratio;
+            bestId = id;
           }
         }
+
+        if (bestId) {
+          setActiveId(bestId);
+        } else if (window.scrollY < 160) {
+          setActiveId("");
+        }
+      },
+      {
+        rootMargin: "-18% 0px -52% 0px",
+        threshold: [0, 0.15, 0.35, 0.6, 0.85],
       }
-    };
+    );
 
-    window.addEventListener("scroll", handleScroll);
-    // Ejecutar una vez al inicio para detectar dónde estamos al cargar
-    handleScroll();
+    elements.forEach((el) => observer.observe(el));
 
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [ids, offset]);
+    return () => observer.disconnect();
+  }, [key]);
 
   return activeId;
 };

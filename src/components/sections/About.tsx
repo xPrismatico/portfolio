@@ -1,180 +1,303 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import { AnimatePresence, m } from "motion/react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { personalInfo, stats, educationInfo, specializations } from "@/data/profile";
+import { useAccessibility } from "@/contexts/AccessibilityContext";
+import {
+  personalInfo,
+  stats,
+  educationInfo,
+  specializations,
+  aboutPhotos,
+} from "@/data/profile";
 import SectionTitle from "@/components/ui/SectionTitle";
 import Card from "@/components/ui/Card";
 import StatCard from "@/components/modules/StatCard";
-import { motion } from "framer-motion";
-import { GraduationCap, MapPin, Calendar, CheckCircle2 } from "lucide-react";
+import { GraduationCap, MapPin, Calendar, ExternalLink, Terminal } from "lucide-react";
+import { EASE_OUT_EXPO, VIEWPORT_ONCE } from "@/config/motion";
+import { cn } from "@/libs/utils";
+
+const PHOTO_INTERVAL_MS = 6500;
 
 export default function About() {
   const { language, t } = useLanguage();
+  const { reduceMotion } = useAccessibility();
+  const [photoIndex, setPhotoIndex] = useState(0);
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    const timer = window.setTimeout(() => {
+      setPhotoIndex((prev) => (prev + 1) % aboutPhotos.length);
+    }, PHOTO_INTERVAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [photoIndex, reduceMotion]);
+
+  const currentPhoto = aboutPhotos[photoIndex];
+
+  const handleCyclePhoto = () => {
+    setPhotoIndex((prev) => (prev + 1) % aboutPhotos.length);
+  };
 
   return (
-    <section id="about" className="py-20 relative overflow-hidden">
-        
-      <div className="container mx-auto px-4 md:px-8 relative z-10">
-        <motion.div
-                  initial={{ opacity: 0, y: -20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-50px" }}
-                  transition={{ duration: 0.6, ease: "easeOut" }}
-                >
-          <SectionTitle 
-            title={t.navbar.about} 
-            subtitle={language === "es" ? "Conoce más sobre mí" : "Get to know me"} 
-          />
-        </motion.div>
+    <section id="about" className="relative py-16 sm:py-20 lg:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionTitle
+          index={t.sections.about.index}
+          title={t.sections.about.title}
+          subtitle={t.sections.about.subtitle}
+        />
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-12">
-          
-          {/* COLUMNA IZQUIERDA: Información "Dura" y Stats */}
-          <motion.div 
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
-            className="lg:col-span-1 space-y-6"
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10 items-start">
+          {/* Left Column: Clickable Auto-Rotating Photo + Clickable UCN Degree & Location */}
+          <m.div
+            initial={{ opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_ONCE}
+            transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
+            className="lg:col-span-5 space-y-5"
           >
-            
-            {/* Tarjeta de Educación / Ubicación (Estilo Pasaporte) */}
-            <Card className="bg-gradient-to-br from-blue-900/10 to-primary/5 border-primary/20">
-              <div className="space-y-6">
-                
-                {/* Universidad */}
-                <div className="flex gap-4">
-                  <div className="h-10 w-10 shrink-0 rounded-full bg-blue-200 dark:bg-blue-900/50 flex items-center justify-center text-blue-600 dark:text-blue-400">
-                    <GraduationCap className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-foreground leading-tight">{educationInfo.degree[language]}</h3>
-                    <p className="text-sm text-muted-foreground">{educationInfo.university}</p>
-                    <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground/80 font-medium">
-                      <Calendar className="h-3 w-3" />
-                      <span>{educationInfo.year[language]}</span>
+            {/* Minimalist Auto-Rotating & Tap-to-Cycle Engineering Photo */}
+            <figure className="surface-card overflow-hidden rounded-2xl">
+              <button
+                type="button"
+                onClick={handleCyclePhoto}
+                aria-label={
+                  language === "es"
+                    ? `Cambiar fotografía (${photoIndex + 1} de ${aboutPhotos.length})`
+                    : `Next photo (${photoIndex + 1} of ${aboutPhotos.length})`
+                }
+                className="group relative block aspect-[16/10] w-full overflow-hidden bg-muted text-left cursor-pointer"
+              >
+                {/* Embedded ultra-minimal top hairline indicators (0px extra space) */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-2.5 inset-x-3 z-20 flex gap-1.5"
+                >
+                  {aboutPhotos.map((item, idx) => (
+                    <span
+                      key={item.src}
+                      className={cn(
+                        "h-[2.5px] flex-1 rounded-full transition-all duration-300",
+                        idx === photoIndex ? "bg-white shadow-xs" : "bg-white/35"
+                      )}
+                    />
+                  ))}
+                </div>
+
+                <AnimatePresence mode="wait" initial={false}>
+                  <m.div
+                    key={currentPhoto.src}
+                    initial={{ opacity: 0, scale: 1.03 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+                    className="absolute inset-0"
+                  >
+                    <Image
+                      src={currentPhoto.src}
+                      alt={currentPhoto.alt[language]}
+                      fill
+                      quality={82}
+                      sizes="(max-width: 1024px) 100vw, 480px"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    />
+                  </m.div>
+                </AnimatePresence>
+
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/65 via-black/25 to-transparent z-10"
+                />
+
+                <span className="absolute bottom-3 left-3 right-3 z-20 inline-flex w-fit max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full bg-black/72 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                  <Terminal className="h-3.5 w-3.5 text-cyan-300 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{currentPhoto.badge[language]}</span>
+                </span>
+              </button>
+
+              <figcaption className="px-4 py-3 text-xs sm:text-sm text-muted-foreground border-t border-border min-h-[3.5rem] flex items-center">
+                <AnimatePresence mode="wait" initial={false}>
+                  <m.span
+                    key={`cap-${photoIndex}-${language}`}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.25 }}
+                  >
+                    {currentPhoto.caption[language]}
+                  </m.span>
+                </AnimatePresence>
+              </figcaption>
+            </figure>
+
+            {/* Clickable UCN Engineering Degree + Antofagasta Location */}
+            <Card className="p-5 sm:p-6">
+              <div className="space-y-4">
+                <a
+                  href={educationInfo.careerUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-start justify-between gap-3 rounded-xl transition-colors"
+                >
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-text border border-primary/20 transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                      <GraduationCap className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-sm sm:text-base font-bold text-foreground leading-snug group-hover:text-primary-text transition-colors">
+                        {educationInfo.degree[language]}
+                      </h3>
+                      <p className="text-sm text-muted-foreground mt-0.5">
+                        {educationInfo.university}
+                      </p>
+                      <div className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1 font-mono text-xs font-medium text-foreground/85">
+                        <Calendar className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" />
+                        <span>{educationInfo.year[language]}</span>
+                      </div>
                     </div>
                   </div>
-                </div>
+                  <ExternalLink
+                    className="h-4 w-4 mt-1 text-muted-foreground group-hover:text-primary-text group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
+                    aria-hidden="true"
+                  />
+                </a>
 
-                <div className="w-full h-px bg-border/50" />
+                <div className="h-px w-full bg-border" />
 
-                {/* Ubicación */}
-                <div className="flex gap-4">
-                  <div className="h-10 w-10 shrink-0 rounded-full bg-blue-200 dark:bg-blue-900/50 flex items-center justify-center text-blue-600 dark:text-blue-400">
-                    <MapPin className="h-5 w-5" />
+                <a
+                  href={personalInfo.mapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center justify-between gap-3 rounded-xl py-1 transition-colors"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent border border-accent/20 transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
+                      <MapPin className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <span className="text-sm sm:text-base font-bold text-foreground group-hover:text-primary-text transition-colors">
+                      {educationInfo.location}
+                    </span>
                   </div>
-                  <div>
-                    <h3 className="font-bold text-foreground">Antofagasta, Chile</h3>
-                    <p className="text-sm text-muted-foreground">{language === "es" ? "Residencia Actual" : "Current Residence"}</p>
-                  </div>
-                </div>
-
+                  <ExternalLink
+                    className="h-4 w-4 text-muted-foreground group-hover:text-primary-text group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
+                    aria-hidden="true"
+                  />
+                </a>
               </div>
             </Card>
+          </m.div>
 
-            {/* Grid de Estadísticas con Stagger */}
-            <motion.div 
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={{
-                hidden: { opacity: 0 },
-                visible: { opacity: 1, transition: { staggerChildren: 0.15, delayChildren: 0.3 } }
-              }}
-              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-3"
-            >
-              {stats.map((stat, index) => (
-                <motion.div 
-                  key={index}
-                  variants={{
-                    hidden: { opacity: 0, scale: 0.8 },
-                    visible: { opacity: 1, scale: 1, transition: { type: "spring", bounce: 0.4 } }
-                  }}
-                >
-                  <StatCard stat={stat} />
-                </motion.div>
-              ))}
-            </motion.div>
-
-          </motion.div>
-
-          {/* COLUMNA DERECHA: Bio y Especializaciones */}
-          <motion.div 
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.7, ease: "easeOut", delay: 0.2 }}
-            className="lg:col-span-2 space-y-6"
+          {/* Right Column: Concise Narrative + Specialization Matrix */}
+          <m.div
+            initial={{ opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_ONCE}
+            transition={{ duration: 0.6, delay: 0.1, ease: EASE_OUT_EXPO }}
+            className="lg:col-span-7 space-y-6"
           >
-            
-            {/* Biografía interactiva y destacada */}
-            <div className="prose dark:prose-invert max-w-none text-muted-foreground text-lg leading-relaxed space-y-5">
+            <div className="space-y-4 text-base sm:text-[1.05rem] text-muted-foreground leading-relaxed">
               {language === "es" ? (
                 <>
                   <p>
-                    Me especializo en <span className="font-semibold text-blue-500 dark:text-blue-400">desarrollo full stack</span> y <span className="font-semibold text-blue-500 dark:text-blue-400">análisis de datos</span>, con sólida experiencia en la automatización de procesos. Soy un apasionado por la <strong className="text-foreground">ingeniería de software</strong> y la creación de arquitecturas limpias, escalables y seguras.
+                    Me especializo en{" "}
+                    <span className="font-semibold text-primary-text">desarrollo full stack</span> y{" "}
+                    <span className="font-semibold text-primary-text">análisis de datos</span>, con
+                    experiencia real automatizando procesos y diseñando sistemas listos para producción.
+                    Me apasiona la <strong className="font-semibold text-foreground">ingeniería de software</strong>{" "}
+                    y crear arquitecturas limpias, escalables y seguras.
                   </p>
                   <p>
-                    Mi mayor valor diferenciador es la combinación de ingeniería con fuertes <strong className="text-foreground">habilidades humanas</strong>. Mi vocación enseñando programación y matemáticas consolida mi <span className="text-foreground font-medium border-b-2 border-blue-500/30">comunicación efectiva, liderazgo y trabajo en equipo</span>, respaldado por mi rol activo en la universidad, proyectos y hackatones.
+                    Mi mayor factor diferenciador es unir rigor técnico con sólidas{" "}
+                    <strong className="font-semibold text-foreground">habilidades humanas</strong>. Más de 3 años
+                    enseñando programación y matemáticas en la universidad consolidaron mi{" "}
+                    <span className="font-medium text-foreground underline decoration-primary/40 decoration-2 underline-offset-4">
+                      comunicación efectiva, liderazgo y trabajo en equipo
+                    </span>
+                    , respaldado por mi participación activa en proyectos de industria y hackatones.
                   </p>
                   <p>
-                    Además, mi afición por el dibujo potencia mi visión en <strong className="text-foreground">diseño UX/UI, creatividad y atención al detalle</strong>. Me motiva construir <strong className="text-foreground">soluciones innovadoras</strong> que respondan a necesidades reales y aporten un <span className="font-semibold text-blue-500 dark:text-blue-400">valor estratégico medible</span>.
+                    Además, mi afinidad por el dibujo potencia mi criterio en{" "}
+                    <strong className="font-semibold text-foreground">
+                      diseño UI/UX, creatividad y atención al detalle
+                    </strong>
+                    . Construyo soluciones que resuelven necesidades concretas y entregan{" "}
+                    <span className="font-semibold text-primary-text">valor estratégico medible</span>.
                   </p>
                 </>
               ) : (
                 <>
                   <p>
-                    I specialize in <span className="font-semibold text-blue-500 dark:text-blue-400">fullstack development</span> and <span className="font-semibold text-blue-500 dark:text-blue-400">data analysis</span>, with solid experience in process automation. I am passionate about <strong className="text-foreground">software engineering</strong> and building clean, scalable, and secure architectures.
+                    I specialize in{" "}
+                    <span className="font-semibold text-primary-text">fullstack development</span> and{" "}
+                    <span className="font-semibold text-primary-text">data analysis</span>, with hands-on
+                    experience automating workflows and shipping production systems. I am passionate about{" "}
+                    <strong className="font-semibold text-foreground">software engineering</strong> and
+                    designing clean, scalable, and secure architectures.
                   </p>
                   <p>
-                    My greatest differentiator is combining engineering with strong <strong className="text-foreground">interpersonal skills</strong>. My passion for teaching programming and mathematics fosters my <span className="text-foreground font-medium border-b-2 border-blue-500/30">effective communication, leadership, and teamwork</span>, supported by my active role in university, projects, and hackathons.
+                    My biggest differentiator is combining engineering depth with strong{" "}
+                    <strong className="font-semibold text-foreground">human skills</strong>. Over 3 years
+                    teaching programming and mathematics strengthened my{" "}
+                    <span className="font-medium text-foreground underline decoration-primary/40 decoration-2 underline-offset-4">
+                      clear communication, leadership, and teamwork
+                    </span>
+                    , backed by industry projects and competitive hackathons.
                   </p>
                   <p>
-                    Furthermore, my background in drawing enhances my <strong className="text-foreground">UX/UI design, creativity, and attention to detail</strong>. I am driven to build <strong className="text-foreground">innovative solutions</strong> that address real needs and deliver <span className="font-semibold text-blue-500 dark:text-blue-400">measurable strategic value</span>.
+                    In addition, my background in drawing sharpens my eye for{" "}
+                    <strong className="font-semibold text-foreground">
+                      UI/UX craft, creativity, and detail
+                    </strong>
+                    . I focus on building practical solutions that deliver{" "}
+                    <span className="font-semibold text-primary-text">measurable strategic value</span>.
                   </p>
                 </>
               )}
             </div>
 
-            {/* Áreas de Especialización */}
-            <Card className="bg-muted/20 border-border/40">
-              <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
-                <span className="w-1 h-6 bg-primary rounded-full"></span>
-                {language === "es" ? "Áreas de especialización:" : "Areas of specialization:"}
+            {/* Areas of Specialization */}
+            <Card className="p-5 sm:p-6">
+              <h3 className="text-base sm:text-lg font-bold text-foreground mb-4 flex items-center gap-2.5">
+                <span className="h-5 w-1 rounded-full bg-primary" aria-hidden="true" />
+                {language === "es" ? "Áreas de especialización" : "Areas of specialization"}
               </h3>
-              
-<motion.div 
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={{
-                  hidden: { opacity: 0 },
-                  visible: { opacity: 1, transition: { staggerChildren: 0.1, delayChildren: 0.5 } }
-                }}
-                className="grid grid-cols-1 sm:grid-cols-2 gap-y-3 gap-x-6"
-              >
-                {specializations.map((item, index) => (
-                  <motion.div 
-                    key={index} 
-                    variants={{
-                      hidden: { opacity: 0, x: -10 },
-                      visible: { opacity: 1, x: 0 }
-                    }}
-                    className="flex items-center gap-3 group"
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {specializations.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="group flex items-center gap-2.5 rounded-xl border border-border bg-muted/40 px-3.5 py-2.5 transition-colors hover:border-primary/40 hover:bg-primary-soft/60"
                   >
-                    <div className="h-2 w-2 rounded-full bg-primary/50 group-hover:bg-primary transition-colors" />
-                    <span className="text-sm md:text-base text-foreground/80 group-hover:text-foreground transition-colors">
+                    <span
+                      aria-hidden="true"
+                      className="h-2 w-2 shrink-0 rounded-full bg-primary/70 transition-transform group-hover:scale-125 group-hover:bg-primary"
+                    />
+                    <span className="text-sm font-medium text-foreground/90">
                       {item[language]}
                     </span>
-                  </motion.div>
+                  </div>
                 ))}
-              </motion.div>
+              </div>
             </Card>
-
-          </motion.div>
-
+          </m.div>
         </div>
+
+        {/* Full-Width Architectural Precision Telemetry Strip */}
+        <m.div
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: 0.6, delay: 0.12, ease: EASE_OUT_EXPO }}
+          className="mt-10 sm:mt-12 overflow-hidden rounded-2xl surface-card"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
+            {stats.map((stat, index) => (
+              <StatCard key={stat.label.en} stat={stat} index={index} />
+            ))}
+          </div>
+        </m.div>
       </div>
     </section>
   );

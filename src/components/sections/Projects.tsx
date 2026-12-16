@@ -1,62 +1,106 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { m, AnimatePresence } from "motion/react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { personalInfo, projectsData, socialLinks } from "@/data/profile";
+import { projectsData, socialLinks } from "@/data/profile";
 import SectionTitle from "@/components/ui/SectionTitle";
 import ProjectCard from "@/components/modules/ProjectCard";
+import Button from "@/components/ui/Button";
+import { ArrowRight, ChevronDown, ChevronUp } from "lucide-react";
+import { EASE_OUT_EXPO } from "@/config/motion";
+
+const INITIAL_VISIBLE_COUNT = 6;
 
 export default function Projects() {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
+  const [showAll, setShowAll] = useState(false);
+
+  const initialProjects = projectsData.slice(0, INITIAL_VISIBLE_COUNT);
+  const extraProjects = projectsData.slice(INITIAL_VISIBLE_COUNT);
+  const remainingCount = extraProjects.length;
 
   return (
-    <section id="projects" className="py-24 bg-muted/10 relative">
-        
-      {/* Decoración de fondo */}
-      <div className="absolute top-0 right-0 -mr-20 -mt-20 h-96 w-96 rounded-full bg-primary/5 blur-3xl -z-10" />
-      <div className="absolute bottom-0 left-0 -ml-20 -mb-20 h-96 w-96 rounded-full bg-purple-500/5 blur-3xl -z-10" />
+    <section
+      id="projects"
+      className="relative py-16 sm:py-20 lg:py-24 bg-muted/20 border-y border-border/50"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionTitle
+          index={t.sections.projects.index}
+          title={t.sections.projects.title}
+          subtitle={t.sections.projects.subtitle}
+        />
 
-      <div className="container mx-auto px-4 md:px-8">
-        
-        {/* Título con entrada suave */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-        >
-          <SectionTitle 
-            title={t.navbar.projects} 
-            subtitle={language === 'es' ? "Mis trabajos destacados" : "My featured work"}
-          />
-        </motion.div>
-
-        {/* Pasamos el index al map para crear la cascada */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
-          {projectsData.map((project, index) => (
+        {/* First 6 Projects — Always Visible */}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
+          {initialProjects.map((project, index) => (
             <ProjectCard key={project.id} project={project} index={index} />
           ))}
         </div>
-        
-        {/* Botón Ver Todos animado */}
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.6, delay: 0.4, ease: "easeOut" }}
-          className="mt-12 text-center"
-        >
-            <a 
-                href={socialLinks[0].url}  // Assuming the first social link is GitHub
-                target="_blank" 
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors font-medium"
-            >
-                {language === 'es' ? 'Ver más proyectos en GitHub' : 'View more projects on GitHub'}
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
-            </a>
-        </motion.div>
 
+        {/* Remaining Projects — Revealed ONLY on clicking "Ver más" */}
+        <AnimatePresence initial={false}>
+          {showAll && extraProjects.length > 0 && (
+            <m.div
+              id="extra-projects-grid"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.38, ease: EASE_OUT_EXPO }}
+              className="overflow-hidden"
+            >
+              <div className="mt-6 lg:mt-7 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
+                {extraProjects.map((project, index) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    index={index}
+                    isExpandedBatch
+                  />
+                ))}
+              </div>
+            </m.div>
+          )}
+        </AnimatePresence>
+
+        {/* Show More / Show Less Toggle + GitHub Archive Link */}
+        <div className="mt-10 sm:mt-12 flex flex-col items-center gap-4">
+          {remainingCount > 0 && (
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={() => setShowAll((prev) => !prev)}
+              aria-expanded={showAll}
+              aria-controls="extra-projects-grid"
+              className="min-w-[15rem]"
+            >
+              <span>
+                {showAll
+                  ? t.sections.projects.showLess
+                  : `${t.sections.projects.showMore} (+${remainingCount})`}
+              </span>
+              {showAll ? (
+                <ChevronUp className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              )}
+            </Button>
+          )}
+
+          <a
+            href={socialLinks[0].url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-primary-text transition-colors"
+          >
+            <span>{t.sections.projects.moreGithub}</span>
+            <ArrowRight
+              className="h-4 w-4 transition-transform group-hover:translate-x-1"
+              aria-hidden="true"
+            />
+          </a>
+        </div>
       </div>
     </section>
   );

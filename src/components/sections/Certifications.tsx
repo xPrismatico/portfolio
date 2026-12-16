@@ -1,136 +1,233 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { m, AnimatePresence } from "motion/react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { certificationsData } from "@/data/profile";
 import SectionTitle from "@/components/ui/SectionTitle";
-import { Award, BookOpen, Calendar, ExternalLink, GraduationCap, Sparkles } from "lucide-react";
+import TeachingTimeline from "@/components/modules/TeachingTimeline";
+import {
+  Award,
+  BookOpen,
+  Calendar,
+  ChevronDown,
+  ExternalLink,
+  GraduationCap,
+  Sparkles,
+  Briefcase,
+} from "lucide-react";
 import { cn } from "@/libs/utils";
+import { EASE_OUT_EXPO, SECTION_REVEAL, VIEWPORT_ONCE } from "@/config/motion";
+import type { CertificationType } from "@/interfaces";
 
 export default function Certifications() {
   const { language, t } = useLanguage();
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
 
-  // Helper para asignar icono según el tipo
-  const getIcon = (type: string) => {
+  const toggleItem = (id: string) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
+
+  const getIcon = (type: CertificationType) => {
     switch (type) {
-      case "education": return <GraduationCap className="h-6 w-6" />;
-      case "course": return <BookOpen className="h-6 w-6" />;
-      case "program": return <Award className="h-6 w-6" />;
-      case "work": return <Sparkles className="h-6 w-6" />;
-      default: return <Award className="h-6 w-6" />;
+      case "education":
+        return <GraduationCap className="h-5 w-5" aria-hidden="true" />;
+      case "course":
+        return <BookOpen className="h-5 w-5" aria-hidden="true" />;
+      case "program":
+        return <Award className="h-5 w-5" aria-hidden="true" />;
+      case "work":
+        return <Briefcase className="h-5 w-5" aria-hidden="true" />;
+      default:
+        return <Award className="h-5 w-5" aria-hidden="true" />;
     }
   };
 
-  // Helper para traducir el tipo (badge pequeño)
-  const getTypeLabel = (type: string) => {
-    const labels: Record<string, { es: string; en: string }> = {
+  const getTypeLabel = (type: CertificationType) => {
+    const labels: Record<CertificationType, { es: string; en: string }> = {
       education: { es: "Educación", en: "Education" },
       course: { es: "Curso", en: "Course" },
       program: { es: "Programa", en: "Program" },
       certification: { es: "Certificación", en: "Certification" },
-      work: { es: "Experiencias Laborales", en: "Work Experiences" },
+      work: { es: "Experiencia Laboral", en: "Work Experience" },
     };
-    return labels[type]?.[language] || type;
+    return labels[type][language];
   };
 
   return (
-    <section id="certifications" className="py-24 relative">
-      <div className="container mx-auto px-4 md:px-8">
-        
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-        >
-          <SectionTitle 
-            title={language === "es" ? "Certificaciones y Formación" : "Certifications & Education"} 
-            subtitle={language === "es" ? "Formación continua y desarrollo profesional" : "Continuous learning and professional development"}
-          />
-        </motion.div>
+    <section id="certifications" className="relative py-16 sm:py-20 lg:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionTitle
+          index={t.sections.certifications.index}
+          title={t.sections.certifications.title}
+          subtitle={t.sections.certifications.subtitle}
+        />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-12">
-          {certificationsData.map((cert, index) => (
-            <motion.div 
-              key={cert.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.6, delay: index * 0.15, ease: "easeOut" }}
-              className="group relative flex flex-col p-6 rounded-2xl bg-card/50 border border-blue-900/20 hover:border-blue-500/30 hover:bg-card/80 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg cursor-pointer active:scale-[0.98] active:border-blue-500/30 active:bg-card/80"
-            >
-              {/* Icono Flotante en la esquina */}
-              {cert.link && (
-                <a 
-                  href={cert.link} 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="absolute top-6 right-6 text-muted-foreground hover:text-blue-400 transition-colors"
+        <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2 items-start">
+          {certificationsData.map((cert, index) => {
+            const isExpanded = expandedIds.has(cert.id);
+            const panelId = `cert-desc-${cert.id}`;
+
+            return (
+              <m.div
+                key={cert.id}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={VIEWPORT_ONCE}
+                transition={{
+                  duration: 0.48,
+                  delay: (index % 2) * 0.08,
+                  ease: EASE_OUT_EXPO,
+                }}
+              >
+                <article
+                  className={cn(
+                    "surface-card-interactive relative overflow-hidden rounded-2xl",
+                    isExpanded && "border-primary/45 shadow-md"
+                  )}
                 >
-                  <ExternalLink className="h-5 w-5" />
-                </a>
-              )}
+                  <div className="p-5 sm:p-6">
+                    <div className="flex items-start gap-4">
+                      {/* Icon */}
+                      <div
+                        className={cn(
+                          "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors",
+                          isExpanded
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-primary/20 bg-primary-soft text-primary-text"
+                        )}
+                      >
+                        {getIcon(cert.type)}
+                      </div>
 
-              <div className="flex gap-5">
-                {/* Icono Principal (Izquierda) */}
-                <div className="shrink-0 mt-1">
-                  <div className="h-12 w-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-500 transition-all duration-300 group-hover:bg-blue-500 group-hover:text-white group-active:bg-blue-500 group-active:text-white">
-                    {getIcon(cert.type)}
+                      {/* Header Summary: Title, Issuer (blue), Date, Category Badge, External Link */}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() => toggleItem(cert.id)}
+                            aria-expanded={isExpanded}
+                            aria-controls={panelId}
+                            className="text-left group cursor-pointer focus-visible:outline-none"
+                          >
+                            <h3 className="text-base sm:text-lg font-bold text-foreground leading-snug group-hover:text-primary-text transition-colors">
+                              {cert.title[language]}
+                            </h3>
+                          </button>
+
+                          {cert.link && (
+                            <a
+                              href={cert.link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`${t.sections.certifications.openExternal}: ${cert.title[language]}`}
+                              title={t.sections.certifications.openExternal}
+                              className="group/ext inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/50 text-muted-foreground hover:border-primary/40 hover:bg-primary-soft hover:text-primary-text transition-colors"
+                            >
+                              <ExternalLink
+                                className="h-4 w-4 transition-transform duration-200 group-hover/ext:translate-x-0.5 group-hover/ext:-translate-y-0.5"
+                                aria-hidden="true"
+                              />
+                            </a>
+                          )}
+                        </div>
+
+                        {/* Origin / Issuer in primary blue */}
+                        <p className="mt-1 text-sm font-semibold text-primary-text">
+                          {cert.issuer}
+                        </p>
+
+                        {/* Metadata row: Date + Category Badge + Expand Trigger */}
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+                              <Calendar className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" />
+                              <span>{cert.date}</span>
+                            </span>
+
+                            <span className="inline-flex items-center rounded-md border border-border bg-muted px-2.5 py-0.5 text-xs font-semibold text-foreground/80">
+                              {getTypeLabel(cert.type)}
+                            </span>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => toggleItem(cert.id)}
+                            aria-expanded={isExpanded}
+                            aria-controls={panelId}
+                            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-primary-text hover:bg-primary-soft transition-colors cursor-pointer"
+                          >
+                            <span>
+                              {isExpanded
+                                ? t.sections.certifications.hideDetails
+                                : t.sections.certifications.viewDetails}
+                            </span>
+                            <ChevronDown
+                              aria-hidden="true"
+                              className={cn(
+                                "h-3.5 w-3.5 transition-transform duration-200",
+                                isExpanded && "rotate-180"
+                              )}
+                            />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Collapsible Description */}
+                    <AnimatePresence initial={false}>
+                      {isExpanded && (
+                        <m.div
+                          id={panelId}
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.26, ease: EASE_OUT_EXPO }}
+                          className="overflow-hidden"
+                        >
+                          <div className="mt-4 pt-4 border-t border-border/80 text-sm text-muted-foreground leading-relaxed">
+                            {cert.description[language]}
+                          </div>
+                        </m.div>
+                      )}
+                    </AnimatePresence>
                   </div>
-                </div>
-
-                {/* Contenido */}
-                <div className="flex-1">
-                  <h3 className="text-lg font-bold text-foreground pr-6 leading-tight mb-1 transition-colors group-hover:text-blue-400 group-active:text-blue-400">
-                    {cert.title[language]}
-                  </h3>
-                  <p className="text-sm font-medium text-blue-500 mb-2">
-                    {cert.issuer}
-                  </p>
-                  
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3">
-                    <Calendar className="h-3.5 w-3.5" />
-                    <span>{cert.date}</span>
-                  </div>
-
-                  <p className="text-sm text-muted-foreground/80 leading-relaxed mb-4">
-                    {cert.description[language]}
-                  </p>
-
-                  {/* Badge Tipo */}
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-muted text-muted-foreground border border-border">
-                    {getTypeLabel(cert.type)}
-                  </span>
-                </div>
-              </div>
-            </motion.div>
-          ))}
+                </article>
+              </m.div>
+            );
+          })}
         </div>
 
-        {/* Bloque de Aprendizaje Continuo (Bottom Box) */}
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.6, delay: 0.3, ease: "easeOut" }}
-          className="mt-8 relative p-8 rounded-2xl bg-blue-950/20 border border-dashed border-blue-900/50 flex flex-col items-center text-center overflow-hidden"
-        >
-            <div className="absolute inset-0 bg-blue-500/5 blur-3xl -z-10" />
-            
-            <div className="mb-4 p-3 bg-background rounded-full border border-blue-500/20 shadow-lg shadow-blue-500/10">
-                <Sparkles className="h-6 w-6 text-blue-400 animate-pulse" />
-            </div>
-            
-            <h4 className="text-lg font-bold text-foreground mb-2">
-                {language === "es" ? "En Aprendizaje Continuo" : "Continuous Learning"}
-            </h4>
-            <p className="text-sm text-muted-foreground max-w-lg">
-                {language === "es" 
-                    ? "Siempre actualizando conocimientos tecnológicos y mejores prácticas!"
-                    : "Always updating Technologies knowledge and best practices!"}
-            </p>
-        </motion.div>
+        {/* Scroll-Driven Animated Teaching & Assistantships Timeline */}
+        <TeachingTimeline />
 
+        {/* Continuous Learning Footer Card */}
+        <m.div
+          {...SECTION_REVEAL}
+          className="mt-12 rounded-2xl border border-dashed border-primary/35 bg-primary-soft/60 p-6 sm:p-7 flex flex-col sm:flex-row items-center justify-center gap-4 text-center sm:text-left"
+        >
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-surface text-primary-text shadow-sm">
+            <Sparkles className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div>
+            <h4 className="text-base font-bold text-foreground">
+              {language === "es" ? "En Aprendizaje Continuo" : "Continuous Learning"}
+            </h4>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              {language === "es"
+                ? "Actualizando constantemente arquitectura, herramientas de IA, rendimiento web y estándares de calidad."
+                : "Continuously sharpening software architecture, AI tooling, web performance, and engineering standards."}
+            </p>
+          </div>
+        </m.div>
       </div>
     </section>
   );

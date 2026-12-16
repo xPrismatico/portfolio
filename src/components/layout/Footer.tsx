@@ -1,11 +1,13 @@
 "use client";
 
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useAccessibility } from "@/contexts/AccessibilityContext";
 import { personalInfo, socialLinks } from "@/data/profile";
-import { Heart } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 
 export default function Footer() {
   const { language, t } = useLanguage();
+  const { setIsMenuOpen } = useAccessibility();
   const year = new Date().getFullYear();
 
   const navLinks = [
@@ -13,85 +15,111 @@ export default function Footer() {
     { name: t.navbar.skills, href: "#skills" },
     { name: t.navbar.experience, href: "#experience" },
     { name: t.navbar.projects, href: "#projects" },
-    { name: language === 'es' ? 'Certificaciones' : 'Certifications', href: "#certifications" },
+    { name: t.navbar.certifications, href: "#certifications" },
     { name: t.navbar.contact, href: "#contact" },
   ];
 
+  const handleOpenA11y = () => {
+    setIsMenuOpen(true);
+  };
+
   return (
-    <footer className="bg-background border-t border-border/40 pt-16 pb-8">
-      <div className="container mx-auto px-4 md:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
-          
-          {/* Columna 1: Brand */}
-          <div className="col-span-1 md:col-span-2 space-y-4">
-            <span className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
-                SF
-            </span>
-            <p className="text-muted-foreground max-w-xs text-sm leading-relaxed">
-              {language === "es" 
-                ? "Ingeniero de Software y Desarrollador Fullstack apasionado por crear soluciones innovadoras y de calidad."
-                : "Software Engineer and Fullstack Developer passionate about creating innovative and quality solutions."}
-            </p>
-            <div className="flex items center gap-3 pt-2">
-               {socialLinks.map((link) => (
-                 <a 
-                 key={link.name} 
-                 href={link.url} 
-                 target="_blank" 
-                 className="p-2.5 rounded-full bg-muted/50 hover:bg-primary hover:text-white transition-all duration-300 hover:scale-110 border border-border">
-                    <link.icon className="h-5 w-5" />
-                 </a>
-               ))}
+    <footer className="border-t border-border bg-background pt-14 pb-20 sm:pb-10">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12 mb-10">
+          {/* Brand Column */}
+          <div className="md:col-span-5 space-y-4">
+            <div className="inline-flex items-baseline">
+              <span className="text-lg font-extrabold tracking-tight text-foreground">
+                {personalInfo.name}
+                <span className="text-primary font-black">.</span>
+              </span>
             </div>
 
+            <p className="max-w-sm text-sm text-muted-foreground leading-relaxed">
+              {language === "es"
+                ? "Ingeniero de Software y Desarrollador Fullstack enfocado en arquitectura limpia, diseño UI/UX y soluciones medibles."
+                : "Software Engineer and Fullstack Developer focused on clean architecture, UI/UX craft, and measurable solutions."}
+            </p>
+
+            <div className="flex items-center gap-2.5 pt-1">
+              {socialLinks.map((link) => (
+                <a
+                  key={link.name}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={link.name}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-foreground/80 transition-colors hover:border-primary/50 hover:bg-primary hover:text-primary-foreground"
+                >
+                  <link.icon className="h-4 w-4" aria-hidden="true" />
+                </a>
+              ))}
+            </div>
           </div>
 
-          {/* Columna 2: Enlaces Rápidos */}
-          <div>
-             <h4 className="font-semibold text-foreground mb-4">
-               {language === "es" ? "Enlaces Rápidos" : "Quick Links"}
-             </h4>
-             <ul className="space-y-2 text-sm text-muted-foreground">
-                {navLinks.map(link => (
-                    <li key={link.name}>
-                        <a href={link.href} className="hover:text-primary transition-colors">{link.name}</a>
-                    </li>
-                ))}
-             </ul>
-          </div>
-
-            {/* Columna 3: Contacto */}
-          <div>
-             <h4 className="font-semibold text-foreground mb-4">
-               {language === "es" ? "Contacto" : "Contact"}
-             </h4>
-             <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>
-                    {/* USAR VARIABLE */}
-                    <a href={`mailto:${personalInfo.contact.email}`} className="hover:text-primary transition-colors">
-                        {personalInfo.contact.email}
-                    </a>
+          {/* Quick Links */}
+          <div className="md:col-span-3">
+            <h4 className="text-sm font-bold uppercase tracking-wider text-foreground mb-3.5">
+              {language === "es" ? "Navegación" : "Navigation"}
+            </h4>
+            <ul className="space-y-2 text-sm text-muted-foreground">
+              {navLinks.map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    className="hover:text-primary-text transition-colors"
+                  >
+                    {link.name}
+                  </a>
                 </li>
-                {/* USAR VARIABLE */}
-                <li>{personalInfo.location}</li>
-                <li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Contact Column */}
+          <div className="md:col-span-4">
+            <h4 className="text-sm font-bold uppercase tracking-wider text-foreground mb-3.5">
+              {t.navbar.contact}
+            </h4>
+            <ul className="space-y-2 text-sm text-muted-foreground">
+              <li>
+                <a
+                  href={`mailto:${personalInfo.contact.email}`}
+                  className="hover:text-primary-text transition-colors break-all"
+                >
+                  {personalInfo.contact.email}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={personalInfo.contact.phoneUrl}
+                  className="hover:text-primary-text transition-colors"
+                >
                   {personalInfo.contact.phone}
-                </li>
-             </ul>
+                </a>
+              </li>
+              <li>{personalInfo.location}</li>
+            </ul>
           </div>
         </div>
 
-        {/* Barra Inferior */}
-        <div className="border-t border-border/40 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-muted-foreground">
-          <p>
-             &copy; {year} Samuel Fuentes Ávila.
+        {/* Bottom Bar with Subtle Non-Invasive WCAG Indicator */}
+        <div className="border-t border-border pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
+          <p>&copy; {year} {personalInfo.name}.</p>
+
+          <button
+            type="button"
+            onClick={handleOpenA11y}
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-muted-foreground hover:border-primary/40 hover:text-foreground transition-colors cursor-pointer"
+          >
+            <ShieldCheck className="h-3.5 w-3.5 text-success shrink-0" aria-hidden="true" />
+            <span>{t.accessibility.wcagFooterNote}</span>
+          </button>
+
+          <p className="font-mono text-xs text-muted-foreground">
+            Next.js &bull; TypeScript &bull; Tailwind
           </p>
-          <div className="flex items-center gap-1">
-             <span>{language === "es" ? "Hecho con" : "Made with"}</span>
-             <Heart className="h-3 w-3 text-red-500 fill-red-500 animate-pulse" />
-             <span>{language === "es" ? "usando" : "using"}</span>
-             <span className="font-medium text-foreground">Next.js</span>
-          </div>
         </div>
       </div>
     </footer>

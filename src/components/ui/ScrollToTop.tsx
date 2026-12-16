@@ -2,54 +2,54 @@
 
 import { useState, useEffect } from "react";
 import { ArrowUp } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/libs/utils";
 
 export default function ScrollToTop() {
+  const { language } = useLanguage();
   const [isVisible, setIsVisible] = useState(false);
 
-  // Controlar cuándo mostrar el botón
   useEffect(() => {
-    const toggleVisibility = () => {
-      // Si bajamos más de 300px, mostrar botón
-      if (window.scrollY > 300) {
-        setIsVisible(true);
-      } else {
-        setIsVisible(false);
+    let rafId = 0;
+
+    const checkScroll = () => {
+      rafId = 0;
+      setIsVisible(window.scrollY > 360);
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(checkScroll);
       }
     };
 
-    window.addEventListener("scroll", toggleVisibility);
-
-    // Limpiar evento al desmontar
-    return () => window.removeEventListener("scroll", toggleVisibility);
+    checkScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
-  // Función para subir suavemente
   const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
     <button
+      type="button"
       onClick={scrollToTop}
-      aria-label="Volver al inicio"
+      aria-label={language === "es" ? "Volver al inicio" : "Back to top"}
       className={cn(
-        // Posicionamiento y Estilos Base (Ajustado para móvil y PC)
-        "fixed bottom-4 right-4 md:bottom-8 md:right-8 z-50 flex h-12 w-12 items-center justify-center rounded-full shadow-lg transition-all duration-300",
-        // Colores (Azul vibrante como tu referencia)
-        "bg-blue-600 text-white hover:bg-blue-700 hover:scale-110 border border-blue-500/20",
-        // Responsividad: Oculto en móvil (hidden), visible en md o superior (md:flex)
-        //"hidden md:flex",
-        // Animación de entrada/salida
-        isVisible 
-          ? "opacity-100 translate-y-0" 
-          : "opacity-0 translate-y-10 pointer-events-none"
+        "color-vision-target fixed right-4 md:right-7 bottom-[max(1rem,env(safe-area-inset-bottom))] md:bottom-7 z-40",
+        "flex h-11 w-11 items-center justify-center rounded-xl border border-primary/30 bg-primary text-primary-foreground shadow-lg transition-all duration-200 cursor-pointer",
+        "hover:bg-primary-hover hover:-translate-y-0.5 active:scale-95",
+        isVisible
+          ? "opacity-100 translate-y-0"
+          : "opacity-0 translate-y-4 pointer-events-none"
       )}
     >
-      <ArrowUp className="h-6 w-6" strokeWidth={2.5} />
+      <ArrowUp className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
     </button>
   );
 }
