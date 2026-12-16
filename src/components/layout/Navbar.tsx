@@ -224,18 +224,14 @@ export default function Navbar() {
       </nav>
     </header>
 
-    {/* Mobile Frosted Drawer + Blurred Page Backdrop (rendered outside <header> to avoid nested CSS backdrop-filter isolation!) */}
+    {/* Mobile Frosted Drawer (rendered outside <header> so backdrop-blur blurs ONLY the drawer's own background, not the whole app!) */}
     <AnimatePresence>
       {isMobileMenuOpen && (
-        <m.div
-          key="mobile-nav-backdrop"
+        <div
+          key="mobile-nav-dismiss"
           aria-hidden="true"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
           onClick={() => setIsMobileMenuOpen(false)}
-          className="lg:hidden fixed inset-0 top-16 z-40 bg-background/45 backdrop-blur-md"
+          className="lg:hidden fixed inset-0 top-16 z-40"
         />
       )}
 
@@ -247,7 +243,7 @@ export default function Navbar() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -12 }}
           transition={{ duration: 0.36, ease: EASE_OUT_EXPO }}
-          className="color-vision-target lg:hidden fixed top-16 left-0 right-0 z-50 border-b border-border/80 bg-background/72 backdrop-blur-2xl shadow-2xl overflow-hidden"
+          className="color-vision-target lg:hidden fixed top-16 left-0 right-0 z-50 border-b border-border/80 bg-background/68 backdrop-blur-xl shadow-2xl overflow-hidden"
         >
           <div className="mx-auto max-w-7xl px-5 py-4 flex flex-col">
             {navLinks.map((link, index) => {

@@ -30,11 +30,11 @@ const DISCIPLINES = {
 const MOBILE_DISCIPLINES = {
   es: [
     { num: "01", label: "Ing. Fullstack" },
-    { num: "02", label: "Arquitectura, UI/UX & IA" },
+    { num: "02", label: "Datos, IA & UI/UX" },
   ],
   en: [
     { num: "01", label: "Fullstack Eng." },
-    { num: "02", label: "Architecture, UI/UX & AI" },
+    { num: "02", label: "Data, AI & UI/UX" },
   ],
 };
 
@@ -197,16 +197,28 @@ export default function Hero() {
               </m.h2>
             </div>
 
-            {/* Decisive Fixed Positioning Thesis — Desktop/PC only */}
+            {/* Decisive Fixed Positioning Thesis — Compact on mobile (without "Construyo apps donde la"), full on PC */}
             <m.p
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.52, delay: 0.32, ease: EASE_OUT_EXPO }}
-              className="hidden lg:block mt-4 max-w-2xl text-lg sm:text-xl font-semibold text-foreground/92 leading-snug"
+              className="mt-3.5 lg:mt-4 max-w-2xl text-base sm:text-lg lg:text-xl font-semibold text-foreground/92 leading-snug"
             >
-              {language === "es"
-                ? "Construyo apps donde la Arquitectura escalable se une al diseño UI/UX de precisión y visualización de datos."
-                : "I build apps where scalable Architecture meets precision UI/UX design and data visualization."}
+              {language === "es" ? (
+                <>
+                  <span className="hidden lg:inline">Construyo apps donde la </span>
+                  Arquitectura escalable{" "}
+                  <span className="hidden lg:inline">se une</span>
+                  <span className="lg:hidden">unida</span> al diseño UI/UX de precisión y
+                  visualización de datos.
+                </>
+              ) : (
+                <>
+                  <span className="hidden lg:inline">I build apps where scalable </span>
+                  <span className="lg:hidden">Scalable </span>
+                  Architecture meets precision UI/UX design and data visualization.
+                </>
+              )}
             </m.p>
 
             {/* Interactive Discipline Pill Strip — 2 streamlined pills on mobile, 3 on sm+ */}
