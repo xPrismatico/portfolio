@@ -64,7 +64,8 @@ export default function Navbar() {
   const isDark = isMounted && resolvedTheme === "dark";
 
   return (
-    <header className="color-vision-target fixed top-0 left-0 right-0 z-50 border-b border-border/80 bg-background/85 backdrop-blur-md">
+    <>
+      <header className="color-vision-target fixed top-0 left-0 right-0 z-50 border-b border-border/80 bg-background/85 backdrop-blur-md">
       <nav
         aria-label={language === "es" ? "Navegación principal" : "Main navigation"}
         className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8"
@@ -221,57 +222,72 @@ export default function Navbar() {
           </m.button>
         </div>
       </nav>
-
-      {/* Mobile Translucent Frosted Drawer with Cascading Stagger Animation */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <m.div
-            id="mobile-navigation-drawer"
-            initial={{ opacity: 0, y: -14 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.36, ease: EASE_OUT_EXPO }}
-            className="lg:hidden absolute top-full left-0 right-0 border-b border-border/70 bg-background/80 dark:bg-background/78 backdrop-blur-xl shadow-2xl overflow-hidden"
-          >
-            <div className="mx-auto max-w-7xl px-5 py-4 flex flex-col">
-              {navLinks.map((link, index) => {
-                const isActive = activeSection === link.id;
-                return (
-                  <m.a
-                    key={link.id}
-                    href={link.href}
-                    onClick={(e) => scrollToSection(e, link.href)}
-                    aria-current={isActive ? "page" : undefined}
-                    initial={{ opacity: 0, x: -18 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -10 }}
-                    transition={{
-                      duration: 0.3,
-                      delay: index * 0.055,
-                      ease: EASE_OUT_EXPO,
-                    }}
-                    className={cn(
-                      "flex items-center justify-between py-3.5 px-3 rounded-xl border-b border-border/30 last:border-b-0 text-base font-semibold transition-colors active:scale-[0.98]",
-                      isActive
-                        ? "bg-primary-soft/80 text-primary-text"
-                        : "text-foreground/85 hover:bg-muted/60 hover:text-foreground"
-                    )}
-                  >
-                    <span>{link.name}</span>
-                    <span
-                      className={cn(
-                        "h-1.5 w-1.5 rounded-full transition-opacity",
-                        isActive ? "bg-primary opacity-100" : "opacity-0"
-                      )}
-                      aria-hidden="true"
-                    />
-                  </m.a>
-                );
-              })}
-            </div>
-          </m.div>
-        )}
-      </AnimatePresence>
     </header>
+
+    {/* Mobile Frosted Drawer + Blurred Page Backdrop (rendered outside <header> to avoid nested CSS backdrop-filter isolation!) */}
+    <AnimatePresence>
+      {isMobileMenuOpen && (
+        <m.div
+          key="mobile-nav-backdrop"
+          aria-hidden="true"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
+          onClick={() => setIsMobileMenuOpen(false)}
+          className="lg:hidden fixed inset-0 top-16 z-40 bg-background/45 backdrop-blur-md"
+        />
+      )}
+
+      {isMobileMenuOpen && (
+        <m.div
+          key="mobile-nav-drawer"
+          id="mobile-navigation-drawer"
+          initial={{ opacity: 0, y: -14 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -12 }}
+          transition={{ duration: 0.36, ease: EASE_OUT_EXPO }}
+          className="color-vision-target lg:hidden fixed top-16 left-0 right-0 z-50 border-b border-border/80 bg-background/72 backdrop-blur-2xl shadow-2xl overflow-hidden"
+        >
+          <div className="mx-auto max-w-7xl px-5 py-4 flex flex-col">
+            {navLinks.map((link, index) => {
+              const isActive = activeSection === link.id;
+              return (
+                <m.a
+                  key={link.id}
+                  href={link.href}
+                  onClick={(e) => scrollToSection(e, link.href)}
+                  aria-current={isActive ? "page" : undefined}
+                  initial={{ opacity: 0, x: -18 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -10 }}
+                  transition={{
+                    duration: 0.3,
+                    delay: index * 0.055,
+                    ease: EASE_OUT_EXPO,
+                  }}
+                  className={cn(
+                    "flex items-center justify-between py-3.5 px-3 rounded-xl border-b border-border/30 last:border-b-0 text-base font-semibold transition-colors active:scale-[0.98]",
+                    isActive
+                      ? "bg-primary-soft/80 text-primary-text"
+                      : "text-foreground/85 hover:bg-muted/60 hover:text-foreground"
+                  )}
+                >
+                  <span>{link.name}</span>
+                  <span
+                    className={cn(
+                      "h-1.5 w-1.5 rounded-full transition-opacity",
+                      isActive ? "bg-primary opacity-100" : "opacity-0"
+                    )}
+                    aria-hidden="true"
+                  />
+                </m.a>
+              );
+            })}
+          </div>
+        </m.div>
+      )}
+    </AnimatePresence>
+    </>
   );
 }

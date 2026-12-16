@@ -27,6 +27,17 @@ const DISCIPLINES = {
   ],
 };
 
+const MOBILE_DISCIPLINES = {
+  es: [
+    { num: "01", label: "Ing. Fullstack" },
+    { num: "02", label: "Arquitectura, UI/UX & IA" },
+  ],
+  en: [
+    { num: "01", label: "Fullstack Eng." },
+    { num: "02", label: "Architecture, UI/UX & AI" },
+  ],
+};
+
 const PROOF_ORGS = [
   {
     name: "FCAB",
@@ -134,7 +145,7 @@ export default function Hero() {
               </a>
             </m.div>
 
-            {/* Commanding Kinetic Word-by-Word H1 — Prominent Name Identity */}
+            {/* Commanding Kinetic Word-by-Word H1 — "Samuel Fuentes" on mobile, "Samuel Fuentes Ávila" on sm+ */}
             <h1
               aria-label={name}
               className="text-4xl sm:text-5xl lg:text-[2.75rem] xl:text-[3.15rem] font-extrabold tracking-tight text-foreground leading-[1.06] flex flex-wrap gap-x-[0.24em] gap-y-1"
@@ -143,7 +154,10 @@ export default function Hero() {
                 <span
                   key={word}
                   aria-hidden="true"
-                  className="inline-block overflow-hidden py-0.5"
+                  className={cn(
+                    "overflow-hidden py-0.5",
+                    idx >= 2 ? "hidden sm:inline-block" : "inline-block"
+                  )}
                 >
                   <m.span
                     initial={{ y: "115%", opacity: 0 }}
@@ -183,42 +197,65 @@ export default function Hero() {
               </m.h2>
             </div>
 
-            {/* Decisive Fixed Positioning Thesis */}
+            {/* Decisive Fixed Positioning Thesis — Desktop/PC only */}
             <m.p
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.52, delay: 0.32, ease: EASE_OUT_EXPO }}
-              className="mt-4 max-w-2xl text-lg sm:text-xl font-semibold text-foreground/92 leading-snug"
+              className="hidden lg:block mt-4 max-w-2xl text-lg sm:text-xl font-semibold text-foreground/92 leading-snug"
             >
               {language === "es"
                 ? "Construyo apps donde la Arquitectura escalable se une al diseño UI/UX de precisión y visualización de datos."
                 : "I build apps where scalable Architecture meets precision UI/UX design and data visualization."}
             </m.p>
 
-            {/* Interactive 3-Discipline Pill Strip */}
+            {/* Interactive Discipline Pill Strip — 2 streamlined pills on mobile, 3 on sm+ */}
             <m.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.38, ease: EASE_OUT_EXPO }}
-              className="mt-5 flex flex-wrap items-center gap-2 border-y border-border py-3.5 w-full"
+              className="mt-4 lg:mt-5 border-y border-border py-3 sm:py-3.5 w-full"
             >
-              {DISCIPLINES[language].map((item, idx) => (
-                <m.span
-                  key={item.num}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.4,
-                    delay: 0.42 + idx * 0.08,
-                    ease: EASE_OUT_EXPO,
-                  }}
-                  whileHover={reduceMotion ? undefined : { y: -2 }}
-                  className="group inline-flex items-center gap-1.5 rounded-lg border border-transparent bg-muted/50 px-2.5 py-1.5 font-mono text-xs sm:text-[0.8125rem] font-medium text-foreground/90 transition-colors hover:border-primary/40 hover:bg-primary-soft/75 cursor-default"
-                >
-                  <span className="text-primary-text font-bold">{item.num}</span>
-                  <span>{item.label}</span>
-                </m.span>
-              ))}
+              {/* Mobile-only 2-pill condensed strip */}
+              <div className="flex sm:hidden flex-wrap items-center gap-1.5">
+                {MOBILE_DISCIPLINES[language].map((item, idx) => (
+                  <m.span
+                    key={`m-${item.num}`}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.4,
+                      delay: 0.42 + idx * 0.08,
+                      ease: EASE_OUT_EXPO,
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-transparent bg-muted/50 px-2.5 py-1.5 font-mono text-xs font-medium text-foreground/90"
+                  >
+                    <span className="text-primary-text font-bold">{item.num}</span>
+                    <span>{item.label}</span>
+                  </m.span>
+                ))}
+              </div>
+
+              {/* Tablet & Desktop 3-pill strip */}
+              <div className="hidden sm:flex flex-wrap items-center gap-2">
+                {DISCIPLINES[language].map((item, idx) => (
+                  <m.span
+                    key={item.num}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.4,
+                      delay: 0.42 + idx * 0.08,
+                      ease: EASE_OUT_EXPO,
+                    }}
+                    whileHover={reduceMotion ? undefined : { y: -2 }}
+                    className="group inline-flex items-center gap-1.5 rounded-lg border border-transparent bg-muted/50 px-2.5 py-1.5 font-mono text-xs sm:text-[0.8125rem] font-medium text-foreground/90 transition-colors hover:border-primary/40 hover:bg-primary-soft/75 cursor-default"
+                  >
+                    <span className="text-primary-text font-bold">{item.num}</span>
+                    <span>{item.label}</span>
+                  </m.span>
+                ))}
+              </div>
             </m.div>
 
             {/* Concrete 2-Line Evidence Copy */}
@@ -226,23 +263,27 @@ export default function Hero() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.46, ease: EASE_OUT_EXPO }}
-              className="mt-5 max-w-2xl text-sm sm:text-base text-muted-foreground leading-relaxed"
+              className="mt-4 lg:mt-5 max-w-2xl text-sm sm:text-base text-muted-foreground leading-relaxed"
             >
               {t.hero.summary}
             </m.p>
 
-            {/* Strict 2-CTA Hierarchy */}
+            {/* Strict 2-CTA Hierarchy — Side-by-side (left & right) on mobile and desktop */}
             <m.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.52, ease: EASE_OUT_EXPO }}
-              className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto"
+              className="mt-6 lg:mt-7 grid grid-cols-2 sm:flex sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto"
             >
-              <a href="#projects" className="w-full sm:w-auto">
-                <Button variant="primary" size="md" className="group w-full sm:w-auto px-6">
+              <a href="#projects" className="w-full sm:w-auto min-w-0">
+                <Button
+                  variant="primary"
+                  size="md"
+                  className="group w-full sm:w-auto px-3 sm:px-6 text-[0.8125rem] sm:text-sm whitespace-nowrap"
+                >
                   <span>{t.hero.projectsCta}</span>
                   <ArrowRight
-                    className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+                    className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1"
                     aria-hidden="true"
                   />
                 </Button>
@@ -252,9 +293,13 @@ export default function Hero() {
                 href={cvUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto"
+                className="w-full sm:w-auto min-w-0"
               >
-                <Button variant="outline" size="md" className="group w-full sm:w-auto px-6">
+                <Button
+                  variant="outline"
+                  size="md"
+                  className="group w-full sm:w-auto px-3 sm:px-6 text-[0.8125rem] sm:text-sm whitespace-nowrap"
+                >
                   <AnimatedDownloadIcon />
                   <span>{t.hero.cvCta}</span>
                 </Button>

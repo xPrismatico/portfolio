@@ -42,10 +42,10 @@ export const dictionary = {
       greeting: "Hola, soy",
       availability: "Disponible",
       summary:
-        "Diseño y construyo sistemas web/móvil en producción, automatizaciones, plataformas con IA, predicción y analítica operativa para ferrocarril, logística, finanzas, transportes, empresas y emprendimientos.",
+        "Diseño y construyo sistemas web/móvil en producción, automatizaciones, plataformas con IA, predicción y analítica operativa para ferrocarril, logística, finanzas, transportes y empresas.",
       contactCta: "Contáctame",
       cvCta: "Descargar CV",
-      projectsCta: "Ver casos de estudio",
+      projectsCta: "Ver proyectos",
       scrollDown: "Explorar portafolio",
     },
     sections: {
@@ -143,10 +143,10 @@ export const dictionary = {
       greeting: "Hi, I'm",
       availability: "Available",
       summary:
-        "I design and build production web/mobile systems, automations, AI platforms, predictive models, and operational analytics for railways, logistics, finance, transport, businesses, and startups.",
+        "I design and build production web/mobile systems, automations, AI platforms, predictive models, and operational analytics for railways, logistics, finance, transport, and enterprises.",
       contactCta: "Contact Me",
       cvCta: "Download CV",
-      projectsCta: "View case studies",
+      projectsCta: "View projects",
       scrollDown: "Explore portfolio",
     },
     sections: {
